@@ -1730,3 +1730,20 @@ button {
   font-size: 10.5px;
   color: var(--text-muted);
 }
+
+.case-explain {
+  background: #101218;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: #D2D6DF;
+  line-height: 1.48;
+}
+
+.case-explain strong {
+  color: var(--text);
+}

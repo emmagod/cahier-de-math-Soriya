@@ -1,18 +1,19 @@
-// "Hacks & Super-pouvoirs Maths" (Hook/Wow factor) + "00 · Les Bases" (Zero-judgment foundation review)
+// "Hacks & Cas concrets" (Real-world visual cases + interactive simulators)
+// + "00 · Les Bases" (Zero-judgment foundation review)
 
 export const MATH_HACKS = [
   {
-    tag: 'Dehors · Thalès',
-    title: 'Mesurer la hauteur d’un building ou d’un arbre sans mètre',
-    wow: 'Un bâton de 1 m + son ombre au soleil suffisent pour mesurer la tour Eiffel ou un immeuble de 40 m.',
-    how: 'Plante un bâton de 1 m verticalement et mesure son ombre (ex. 1,5 m). Mesure ensuite l’ombre du building en pas (ex. 45 m). Divise l’ombre du building par celle du bâton : 45 ÷ 1,5 = 30 m de haut !',
-    bonus: 'Technique bûcheron (même sans soleil) : tiens un bâton vertical à bout de bras, recule jusqu’à ce qu’il cache exactement l’immeuble de bas en haut, puis tourne le bâton à 90° à l’horizontale. L’endroit où pointe le bout du bâton au sol = la hauteur exacte de l’immeuble !'
+    tag: 'Pizza · Aire du disque π × r²',
+    title: '1 grande pizza de 40 cm ou 2 moyennes de 26 cm : où y a-t-il le plus à manger ?',
+    wow: 'Presque tout le monde parie sur les 2 moyennes (26 + 26 = 52 cm)… et tout le monde perd !',
+    how: 'Ce qu’on mange, ce n’est pas le diamètre mais la SURFACE (l’aire = π × r²). Pour la grande de 40 cm (rayon 20 cm) : 3,14 × 20² = 1 256 cm². Pour 2 moyennes de 26 cm (rayon 13 cm) : 2 × 3,14 × 13² = 1 061 cm².',
+    bonus: 'La grande pizza seule contient presque 20 % de pâte et de garniture en PLUS que les deux moyennes réunies — et coûte souvent moins cher !'
   },
   {
-    tag: 'Pourcentages · Magique',
-    title: 'Le hack interdit des pourcentages : x % de y = y % de x',
+    tag: 'Pourcentages · Bluffant',
+    title: 'Le hack des pourcentages inversibles : x % de y = y % de x',
     wow: 'Combien fait 8 % de 50 ? Pas besoin de calculette : c’est pareil que 50 % de 8 = 4 !',
-    how: 'Parce que (x/100) × y = (y/100) × x, tu peux TOUJOURS inverser les deux nombres quand c’est plus facile dans l’autre sens !',
+    how: 'Comme (x/100) × y = (y/100) × x, tu peux TOUJOURS inverser les deux nombres quand c’est plus simple dans l’autre sens.',
     examples: [
       '16 % de 25  =  25 % de 16  =  un quart de 16  =  4',
       '12 % de 50  =  50 % de 12  =  la moitié de 12  =  6',
@@ -21,24 +22,45 @@ export const MATH_HACKS = [
     ]
   },
   {
-    tag: 'Chez soi · Aires & Volumes',
-    title: 'Calculer l’espace d’une chambre (et si un meuble passe en diagonale)',
-    wow: 'Une chambre standard de 3,5 m × 4 m contient 35 000 litres d’air — et Pythagore te dit si un bureau ou une télé passe.',
-    how: 'Sol (aire en m²) = Longueur × largeur. Volume d’air (en m³) = Aire × hauteur sous plafond (× 1 000 pour avoir les litres). Et la plus grande longueur possible dans la pièce, c’est la diagonale : √(L² + l²).',
-    bonus: 'Astuce télé / écran : une télé « 55 pouces » se mesure en diagonale (1 pouce ≈ 2,54 cm → 140 cm de diagonale). Grâce à Pythagore, ça fait environ 122 cm de large sur 68 cm de haut.'
+    tag: 'Moteur & Cuisine · Règle de 3',
+    title: 'Faire un mélange essence/huile à 2 % (moto 2-temps, tondeuse) ou adapter une recette',
+    wow: 'Pour 5 litres d’essence à 2 % d’huile : 2 % de 5 000 mL = 100 mL d’huile. Zéro prise de tête.',
+    how: 'Un pourcentage veut littéralement dire « pour 100 ». Pour 2 %, tu mets 20 mL d’huile par litre d’essence (car 1 L = 1 000 mL, et 2 % de 1 000 = 20). Donc pour 3,5 L → 3,5 × 20 = 70 mL.',
+    bonus: 'En cuisine c’est la même règle de 3 : recette pour 4 personnes qui demande 240 g de farine, tu es 6 → tu divises par 4 (= 60 g/pers) puis × 6 (= 360 g).'
   },
   {
-    tag: 'Météo · Vitesse',
+    tag: 'Eau · Volumes & Débits',
+    title: 'Remplir une piscine : combien de litres et combien d’heures au tuyau ?',
+    wow: 'Une piscine de 8 m × 4 m avec 1,5 m d’eau = 48 m³ = 48 000 litres → 40 heures non-stop au tuyau d’arrosage !',
+    how: 'Volume = 8 × 4 × 1,5 = 48 m³. Comme 1 m³ = 1 000 litres, ça fait 48 000 L. Un robinet de jardin sort environ 20 L/minute (= 1 200 L/heure). Temps = 48 000 ÷ 1 200 = 40 heures !',
+    bonus: 'Utile aussi pour estimer le coût d’eau : à ~4 € le m³, remplir cette piscine coûte 48 × 4 ≈ 192 €.'
+  },
+  {
+    tag: 'Route · Vitesse & Temps',
+    title: 'Rouler à 130 km/h au lieu de 110 km/h : combien de minutes gagne-t-on vraiment ?',
+    wow: 'Sur 100 km d’autoroute, rouler 20 km/h plus vite ne fait gagner que… 8 minutes !',
+    how: 'Temps = Distance ÷ Vitesse. À 110 km/h : 100 ÷ 110 ≈ 0,91 h = 54,5 min. À 130 km/h : 100 ÷ 130 ≈ 0,77 h = 46,2 min. Différence : seulement 8 minutes et 20 secondes.',
+    bonus: 'En revanche, la résistance de l’air augmente avec le CARRÉ de la vitesse (v²), donc tu consommes environ 20 à 25 % de carburant ou de batterie en plus.'
+  },
+  {
+    tag: 'Météo · Vitesse du son',
     title: 'Savoir à quelle distance exacte tombe un éclair',
     wow: 'Compte les secondes entre l’éclair et le tonnerre, puis divise par 3 : tu as la distance en kilomètres !',
-    how: 'La lumière arrive instantanément (300 000 km/s), mais le son voyage à 340 m/s, soit environ 1 km toutes les 3 secondes. Si tu comptes 6 secondes → l’orage est à 6 ÷ 3 = 2 km.',
-    bonus: 'Si tu comptes moins de 3 secondes, l’impact est à moins d’1 km : il est temps de rentrer !'
+    how: 'La lumière arrive instantanément (300 000 km/s), mais le son voyage à 340 m/s, soit environ 1 km toutes les 3 secondes. 6 secondes = l’orage est à 6 ÷ 3 = 2 km.',
+    bonus: 'Moins de 3 secondes = impact à moins d’1 km : il est temps de se mettre à l’abri !'
   },
   {
-    tag: 'Calcul mental · Bluffant',
-    title: 'Multiplier n’importe quel nombre de 2 chiffres par 11 en 1 seconde',
+    tag: 'Dehors · Thalès sans soleil',
+    title: 'Mesurer un building ou un arbre avec un simple bâton (technique bûcheron)',
+    wow: 'Même sans soleil ni ombre, un bout de bois tenu à bout de bras donne la hauteur d’un immeuble !',
+    how: 'Tiens un bâton vertical à bout de bras et recule jusqu’à ce que le bâton cache exactement l’immeuble du bas en haut. Garde ton poignet fixe et bascule le bâton de 90° à l’horizontale : repère où pointe son extrémité au sol. La distance entre le pied de l’immeuble et ce repère = sa hauteur !',
+    bonus: 'Avec du soleil, utilise le simulateur d’ombre ci-dessus : Ombre de l’immeuble ÷ Ombre d’un bâton de 1 m = Hauteur !'
+  },
+  {
+    tag: 'Calcul mental · 1 seconde',
+    title: 'Multiplier un nombre de 2 chiffres par 11 de tête',
     wow: '35 × 11 = 385 · 42 × 11 = 462 · 63 × 11 = 693 — sans poser l’opération !',
-    how: 'Écarte les deux chiffres (3 _ 5) et glisse leur somme (3 + 5 = 8) pile au milieu → 385 ! Si la somme dépasse 9 (ex. 75 × 11 : 7 + 5 = 12), tu gardes le 2 au milieu et tu ajoutes la retenue +1 au chiffre de gauche → 825.',
+    how: 'Écarte les deux chiffres (3 _ 5) et glisse leur somme (3 + 5 = 8) au milieu → 385 ! Si la somme dépasse 9 (ex. 75 × 11 : 7 + 5 = 12), garde le 2 au milieu et ajoute +1 à gauche → 825.',
     examples: [
       '26 × 11 → 2 (2+6) 6 = 286',
       '53 × 11 → 5 (5+3) 3 = 583',
@@ -48,16 +70,16 @@ export const MATH_HACKS = [
   {
     tag: 'Puissances · Vertige',
     title: 'Plier une feuille de papier 42 fois atteint la Lune',
-    wow: 'Une feuille fait 0,1 mm d’épaisseur. Pliée 42 fois sur elle-même, elle dépasse 384 000 km !',
-    how: 'À chaque pli, l’épaisseur double (× 2) : après 10 plis c’est × 1 024 (10 cm), après 20 plis c’est × 1 million (100 m), après 42 plis c’est 0,1 mm × 2⁴² ≈ 440 000 km ! C’est la puissance folle des exposants (croissance exponentielle).',
-    bonus: 'Pareil en finances avec la « règle de 72 » : divise 72 par le taux d’intérêt annuel (ex. 6 %) → tu sais en combien d’années une somme double (72 ÷ 6 = 12 ans).'
+    wow: 'Une feuille fait 0,1 mm. Pliée 42 fois sur elle-même, son épaisseur dépasse 384 000 km !',
+    how: 'À chaque pli, l’épaisseur double (× 2) : après 10 plis c’est × 1 024 (10 cm), après 20 plis c’est × 1 million (100 m), après 42 plis c’est 0,1 mm × 2⁴² ≈ 440 000 km !',
+    bonus: 'Pareil en finances avec la « règle de 72 » : divise 72 par le taux d’intérêt annuel (ex. 6 %) → ton argent double en 72 ÷ 6 = 12 ans.'
   },
   {
     tag: 'Divisibilité · Scanner',
-    title: 'Savoir en 2 secondes si un énorme nombre se divise par 3, 4 ou 9',
+    title: 'Savoir en 2 secondes si un grand nombre se divise par 3, 4 ou 9',
     wow: 'Est-ce que 471 se divise par 3 ? Additionne ses chiffres : 4 + 7 + 1 = 12 (table de 3) → OUI !',
-    how: 'Par 3 : somme des chiffres dans la table de 3. Par 9 : somme des chiffres dans la table de 9 (ex. 7 821 → 7+8+2+1 = 18 → OUI). Par 4 : regarde juste les 2 derniers chiffres (ex. 5 316 → 16 se divise par 4 → OUI).',
-    bonus: 'Ultra pratique pour simplifier n’importe quelle fraction en un clin d’œil !'
+    how: 'Par 3 : somme des chiffres divisible par 3. Par 9 : somme divisible par 9 (7 821 → 7+8+2+1 = 18 → OUI). Par 4 : regarde juste les 2 derniers chiffres (5 316 → 16 ÷ 4 = 4 → OUI).',
+    bonus: 'Ultra pratique pour simplifier n’importe quelle fraction sans hésiter !'
   }
 ];
 
@@ -65,7 +87,7 @@ export const BASES_MODULES = [
   {
     num: 'B1',
     title: 'Priorités de calcul (dans quel ordre calculer ?)',
-    summary: 'En maths, on ne lit pas toujours bêtement de gauche à droite : il y a un ordre de priorité fixe.',
+    summary: 'En maths, on ne lit pas toujours de gauche à droite : il y a un ordre de priorité fixe.',
     points: [
       '1. Les parenthèses en premier : (2 + 3) × 4 = 5 × 4 = 20.',
       '2. Les puissances / carrés : 2 × 3² = 2 × 9 = 18 (et PAS 6² = 36 !).',
@@ -156,7 +178,305 @@ export const BASES_MODULES = [
 ];
 
 // ============================================================================
-// INTERACTIVE MINI-SIMULATORS FOR HACKS VIEW (Building Shadow + Room Space)
+// CAS CONCRET #1: ROUE DE VÉLO (POUCES, RAYON, PÉRIMÈTRE AU SOL, AIRE & PI)
+// ============================================================================
+export function mountWheelHack(container) {
+  const wheelSizes = [
+    { inches: 20, label: '20" BMX' },
+    { inches: 24, label: '24" Cruiser' },
+    { inches: 26, label: '26" VTT' },
+    { inches: 29, label: '29" Enduro' }
+  ];
+  let inches = 20;
+  let rollPct = 100; // 0 to 100% of one full revolution
+
+  function draw() {
+    const diamCm = inches * 2.54;
+    const radiusCm = diamCm / 2;
+    const perimCm = Math.PI * diamCm;
+    const perimM = perimCm / 100;
+    const areaCm2 = Math.PI * radiusCm * radiusCm;
+    const currentDistCm = (perimCm * rollPct) / 100;
+
+    // SVG wheel & rider rolling from x=52 to x=272 (220px = 1 full turn)
+    const wheelR = 20 + (inches - 20) * 0.9; // visual size scales slightly with wheel size
+    const groundY = 122;
+    const startX = 52;
+    const maxTravel = 216;
+    const travelPx = (maxTravel * rollPct) / 100;
+    const cx = startX + travelPx;
+    const cy = groundY - wheelR;
+    const rotDeg = (rollPct / 100) * 360;
+
+    // Position of valve/paint dot on rim (starts at bottom = 90deg in SVG coords)
+    const dotAngleRad = ((90 + rotDeg) * Math.PI) / 180;
+    const dotX = cx + Math.cos(dotAngleRad) * wheelR;
+    const dotY = cy + Math.sin(dotAngleRad) * wheelR;
+
+    // Spoke lines rotating with the wheel
+    const spokeLines = [0, 45, 90, 135].map((a) => {
+      const rad = ((a + rotDeg) * Math.PI) / 180;
+      const dx = Math.cos(rad) * (wheelR - 2);
+      const dy = Math.sin(rad) * (wheelR - 2);
+      return `<line x1="${(cx - dx).toFixed(1)}" y1="${(cy - dy).toFixed(1)}" x2="${(cx + dx).toFixed(1)}" y2="${(cy + dy).toFixed(1)}" stroke="#64748B" stroke-width="1.2"/>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="hack-sim-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+          <span class="hack-tag">Cas concret #1 · Cercle &amp; π (Pi)</span>
+          <span class="mono muted" style="font-size:11.5px">1 pouce (") = 2,54 cm</span>
+        </div>
+        <h3 class="hack-title">Roue de BMX (20") vs VTT (26") : pouces, rayon, trace au sol &amp; π</h3>
+
+        <div class="preset-row">
+          ${wheelSizes.map((w) => `
+            <button class="preset-pill ${w.inches === inches ? 'active' : ''}" data-wheel="${w.inches}">${w.label}</button>
+          `).join('')}
+        </div>
+
+        <svg class="lab-svg" viewBox="0 0 320 156" aria-label="Roue qui roule sur un tour complet et laisse sa trace au sol">
+          <!-- Ground -->
+          <line x1="16" y1="${groundY}" x2="304" y2="${groundY}" stroke="#2A3040" stroke-width="2"/>
+          <!-- Start mark -->
+          <line x1="${startX}" y1="${groundY - 5}" x2="${startX}" y2="${groundY + 7}" stroke="#4ADE80" stroke-width="2"/>
+          <text x="${startX}" y="${groundY + 20}" text-anchor="middle" fill="#949BA8" font-size="9.5" font-family="JetBrains Mono">0 cm</text>
+          <!-- Paint trace left on ground = unfolded perimeter -->
+          <line x1="${startX}" y1="${groundY}" x2="${cx.toFixed(1)}" y2="${groundY}" stroke="#22C55E" stroke-width="4.5" stroke-linecap="round"/>
+          ${rollPct > 12 ? `
+            <text x="${(startX + cx) / 2}" y="${groundY + 20}" text-anchor="middle" fill="#4ADE80" font-size="11" font-family="JetBrains Mono" font-weight="700">
+              Trace = ${currentDistCm.toFixed(0)} cm (${(currentDistCm / 100).toFixed(2)} m)
+            </text>
+          ` : ''}
+
+          <!-- Minimalist stick rider doing a wheelie on 1 wheel! -->
+          <g transform="translate(${(cx - 20).toFixed(1)}, ${(cy - wheelR - 34).toFixed(1)})">
+            <!-- Mini frame / fork to wheel center -->
+            <line x1="20" y1="${(wheelR + 34).toFixed(1)}" x2="10" y2="26" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="10" y1="26" x2="22" y2="22" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Rider torso, head, arms, leg -->
+            <circle cx="9" cy="8" r="5" fill="#F4F4F6"/>
+            <line x1="9" y1="13" x2="6" y2="27" stroke="#F4F4F6" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="8" y1="17" x2="21" y2="21" stroke="#F4F4F6" stroke-width="2" stroke-linecap="round"/>
+            <line x1="6" y1="27" x2="14" y2="35" stroke="#949BA8" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Wheel -->
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${wheelR.toFixed(1)}" fill="#111319" stroke="#F4F4F6" stroke-width="3.5"/>
+          ${spokeLines}
+          <!-- Highlighted radius spoke -->
+          <line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${dotX.toFixed(1)}" y2="${dotY.toFixed(1)}" stroke="#38BDF8" stroke-width="2.5"/>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5" fill="#F4F4F6"/>
+          <!-- Paint point on tire -->
+          <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.5" fill="#22C55E" stroke="#0B0C0F" stroke-width="1.5"/>
+
+          <!-- Dimension callouts at top-left -->
+          <text x="16" y="20" fill="#949BA8" font-size="10" font-family="JetBrains Mono">Diamètre d = ${diamCm.toFixed(1)} cm</text>
+          <text x="16" y="34" fill="#38BDF8" font-size="10" font-family="JetBrains Mono">Rayon r = ${radiusCm.toFixed(1)} cm</text>
+        </svg>
+
+        <div class="slider-group">
+          <label><span>Fais rouler la roue (1 tour complet = 360°)</span><strong class="mono txt-green">${rollPct}% du tour (${Math.round(rotDeg)}°)</strong></label>
+          <input type="range" id="wheel-roll" min="0" max="100" step="2" value="${rollPct}" />
+        </div>
+
+        <div class="room-metrics">
+          <div class="rm-tile">
+            <span class="rm-lbl">Diamètre (${inches}")</span>
+            <span class="mono rm-val">${diamCm.toFixed(1)} cm</span>
+            <span class="rm-sub">${inches} × 2,54 cm (norme US)</span>
+          </div>
+          <div class="rm-tile">
+            <span class="rm-lbl">Rayon r (1 rayon métal)</span>
+            <span class="mono rm-val txt-cyan">${radiusCm.toFixed(1)} cm</span>
+            <span class="rm-sub">Moitié du diamètre (d ÷ 2)</span>
+          </div>
+          <div class="rm-tile">
+            <span class="rm-lbl">1 tour au sol (Périmètre)</span>
+            <span class="mono rm-val txt-green">${perimM.toFixed(2)} m</span>
+            <span class="rm-sub">π × d = 3,14 × ${diamCm.toFixed(1)} cm</span>
+          </div>
+          <div class="rm-tile">
+            <span class="rm-lbl">Surface du disque (Aire)</span>
+            <span class="mono rm-val txt-accent">${Math.round(areaCm2).toLocaleString('fr-FR')} cm²</span>
+            <span class="rm-sub">π × r² = 3,14 × ${radiusCm.toFixed(1)}²</span>
+          </div>
+        </div>
+
+        <div class="case-explain">
+          <div><strong>C’est quoi les pouces (") ?</strong> C’est l’unité américaine/anglaise (<em>inch</em>, autrefois la largeur d’un pouce). Exactement <strong>1 pouce = 2,54 cm</strong>. En vélo, 20" ou 26" indique le <strong>diamètre</strong> total de la roue (pas le rayon !).</div>
+          <div><strong>C’est quoi π (Pi ≈ 3,14) ?</strong> Prends <em>n’importe quel cercle</em> (une pièce, un BMX 20", un VTT 26", la Terre) : si tu déroules son contour par terre sur un tour complet, la trace mesure <strong>TOUJOURS 3,14159… fois son diamètre</strong>. C’est ce rapport magique fixe qu’on appelle <strong>π</strong>.</div>
+          <div><strong>Pourquoi l’aire vaut π × r² ?</strong> Si tu découpes la roue en fines parts de pizza et que tu les ranges tête-bêche, elles forment un rectangle de hauteur <strong>r</strong> et de largeur la moitié du tour (<strong>π × r</strong>) → aire = <strong>r × π × r = π × r²</strong> !</div>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-wheel]').forEach((btn) => {
+      btn.addEventListener('click', () => { inches = Number(btn.dataset.wheel); draw(); });
+    });
+    container.querySelector('#wheel-roll').addEventListener('input', (e) => {
+      rollPct = Number(e.target.value);
+      draw();
+    });
+  }
+  draw();
+}
+
+// ============================================================================
+// CAS CONCRET #2: LE TOIT D'UNE GRANDE MAISON (COMBIEN DE TUILES ACHETER ?)
+// ============================================================================
+export function mountRoofHack(container) {
+  let houseL = 14;    // longueur maison (m)
+  let houseW = 10;    // largeur maison (m)
+  let roofH = 3.0;    // hauteur sous pointe (m)
+  const tilesPerM2 = 12;
+
+  function draw() {
+    const halfW = houseW / 2;
+    const slopeLen = Math.hypot(halfW, roofH); // Pythagore !
+    const oneSideArea = slopeLen * houseL;
+    const totalArea = oneSideArea * 2;
+    const rawTiles = Math.ceil(totalArea * tilesPerM2);
+    const withMargin = Math.ceil(rawTiles * 1.1);
+
+    container.innerHTML = `
+      <div class="hack-sim-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+          <span class="hack-tag">Cas concret #2 · Pythagore + Aires</span>
+          <span class="mono muted" style="font-size:11.5px">12 tuiles / m² + 10% marge</span>
+        </div>
+        <h3 class="hack-title">Refaire le toit d’une grande maison : combien de tuiles acheter ?</h3>
+
+        <svg class="lab-svg" viewBox="0 0 320 148" aria-label="Coupe du toit d'une maison pour calculer les tuiles">
+          <!-- House walls -->
+          <rect x="64" y="82" width="192" height="52" fill="#181C26" stroke="#475569" stroke-width="2"/>
+          <!-- Roof triangle -->
+          <polygon points="52,82 160,24 268,82" fill="#3B82F6" fill-opacity="0.14" stroke="#60A5FA" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Center height line (Pythagore) -->
+          <line x1="160" y1="24" x2="160" y2="82" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3"/>
+          <!-- Right angle marker -->
+          <polyline points="160,72 170,72 170,82" fill="none" stroke="#949BA8" stroke-width="1.4"/>
+          <!-- Labels -->
+          <text x="154" y="64" text-anchor="end" fill="#FCD34D" font-size="10.5" font-family="JetBrains Mono" font-weight="700">h = ${roofH.toFixed(1)} m</text>
+          <text x="208" y="98" text-anchor="middle" fill="#38BDF8" font-size="10" font-family="JetBrains Mono">½ larg. = ${halfW.toFixed(1)} m</text>
+          <text x="228" y="45" text-anchor="middle" fill="#4ADE80" font-size="11.5" font-family="JetBrains Mono" font-weight="700" transform="rotate(28 228 45)">Pan = ${slopeLen.toFixed(2)} m</text>
+          <text x="160" y="122" text-anchor="middle" fill="#949BA8" font-size="10.5" font-family="JetBrains Mono">Maison : ${houseL} m de long × ${houseW} m de large</text>
+        </svg>
+
+        <div class="slider-group">
+          <label><span>Longueur de la maison</span><strong class="mono">${houseL} m</strong></label>
+          <input type="range" id="roof-L" min="8" max="24" step="1" value="${houseL}" />
+        </div>
+        <div class="slider-group">
+          <label><span>Largeur de la maison (2 côtés = ${halfW.toFixed(1)} m chacun)</span><strong class="mono txt-cyan">${houseW} m</strong></label>
+          <input type="range" id="roof-W" min="6" max="16" step="1" value="${houseW}" />
+        </div>
+        <div class="slider-group">
+          <label><span>Hauteur sous la pointe du toit (h)</span><strong class="mono txt-amber">${roofH.toFixed(1)} m</strong></label>
+          <input type="range" id="roof-H" min="1.5" max="6" step="0.5" value="${roofH}" />
+        </div>
+
+        <div class="case-explain">
+          <div><strong>1 · Le piège :</strong> le toit est penché, donc il est plus long que les <strong>${halfW.toFixed(1)} m</strong> au sol ! On utilise <strong>Pythagore</strong> sur la moitié du triangle : <span class="mono">√(${halfW.toFixed(1)}² + ${roofH.toFixed(1)}²) = <strong>${slopeLen.toFixed(2)} m</strong></span>.</div>
+          <div><strong>2 · Surface des 2 pans :</strong> 1 pan = <span class="mono">${houseL} × ${slopeLen.toFixed(2)} = ${oneSideArea.toFixed(1)} m²</span>. Les 2 côtés du toit = <strong class="mono txt-accent">${totalArea.toFixed(1)} m²</strong>.</div>
+          <div><strong>3 · Commande de tuiles :</strong> à 12 tuiles/m² → <span class="mono">${rawTiles.toLocaleString('fr-FR')} tuiles</span>. On ajoute toujours <strong>+10 %</strong> (× 1,10) pour les coupes et la casse → <strong class="mono txt-green">${withMargin.toLocaleString('fr-FR')} tuiles à commander</strong> !</div>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#roof-L').addEventListener('input', (e) => { houseL = Number(e.target.value); draw(); });
+    container.querySelector('#roof-W').addEventListener('input', (e) => { houseW = Number(e.target.value); draw(); });
+    container.querySelector('#roof-H').addEventListener('input', (e) => { roofH = Number(e.target.value); draw(); });
+  }
+  draw();
+}
+
+// ============================================================================
+// CAS CONCRET #3: ESCALADE — DISTANCE ENTRE TOI (À 5M) ET TON FRÈRE EN HAUT
+// ============================================================================
+export function mountClimbingHack(container) {
+  let distWall = 5;
+  let climbH = 12;
+
+  function draw() {
+    const directDist = Math.hypot(distWall, climbH);
+    const angleDeg = (Math.atan2(climbH, distWall) * 180) / Math.PI;
+    const ropeMin = Math.ceil(climbH + directDist + 3); // up + diagonal down + knots
+
+    // Visual scaling
+    const wallX = 78;
+    const groundY = 136;
+    const topY = Math.max(24, groundY - climbH * 5.2);
+    const broX = Math.min(276, wallX + distWall * 14);
+
+    container.innerHTML = `
+      <div class="hack-sim-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+          <span class="hack-tag">Cas concret #3 · Escalade &amp; Pythagore</span>
+          <span class="mono muted" style="font-size:11.5px">Angle de visée : ${angleDeg.toFixed(0)}°</span>
+        </div>
+        <h3 class="hack-title">Escalade : à quelle distance es-tu de ton frère en haut du mur ?</h3>
+
+        <svg class="lab-svg" viewBox="0 0 320 162" aria-label="Schéma escalade avec frère en haut du mur et distance au sol">
+          <!-- Ground -->
+          <line x1="16" y1="${groundY}" x2="304" y2="${groundY}" stroke="#334155" stroke-width="2"/>
+          <!-- Climbing wall -->
+          <rect x="44" y="16" width="34" height="${groundY - 16}" fill="#1E2430" stroke="#475569" stroke-width="2"/>
+          <!-- Climbing holds -->
+          <circle cx="71" cy="40" r="2.8" fill="#F59E0B"/>
+          <circle cx="64" cy="64" r="2.8" fill="#38BDF8"/>
+          <circle cx="72" cy="86" r="2.8" fill="#22C55E"/>
+          <circle cx="66" cy="110" r="2.8" fill="#EC4899"/>
+          <!-- Right angle at wall base -->
+          <polyline points="${wallX},${groundY - 12} ${wallX + 12},${groundY - 12} ${wallX + 12},${groundY}" fill="none" stroke="#949BA8" stroke-width="1.5"/>
+
+          <!-- Height line (red/purple) -->
+          <line x1="${wallX}" y1="${groundY}" x2="${wallX}" y2="${topY}" stroke="#C084FC" stroke-width="3"/>
+          <!-- Ground distance (cyan) -->
+          <line x1="${wallX}" y1="${groundY}" x2="${broX}" y2="${groundY}" stroke="#38BDF8" stroke-width="3"/>
+          <!-- Direct diagonal distance (green dashed) -->
+          <line x1="${wallX}" y1="${topY}" x2="${broX}" y2="${groundY}" stroke="#22C55E" stroke-width="2.6" stroke-dasharray="5 3"/>
+
+          <!-- Climber at top -->
+          <circle cx="${wallX + 6}" cy="${topY - 6}" r="5" fill="#F4F4F6"/>
+          <text x="${wallX + 16}" y="${topY - 2}" fill="#F4F4F6" font-size="10" font-family="Inter" font-weight="600">Ton frère (${climbH} m)</text>
+
+          <!-- Observer at bottom -->
+          <circle cx="${broX}" cy="${groundY - 14}" r="4.5" fill="#38BDF8"/>
+          <line x1="${broX}" y1="${groundY - 9}" x2="${broX}" y2="${groundY}" stroke="#38BDF8" stroke-width="2.4"/>
+          <text x="${broX}" y="${groundY - 23}" text-anchor="middle" fill="#38BDF8" font-size="10" font-family="Inter" font-weight="600">Toi</text>
+
+          <!-- Labels -->
+          <text x="${wallX - 6}" y="${(groundY + topY) / 2}" text-anchor="end" fill="#C084FC" font-size="11" font-family="JetBrains Mono" font-weight="700">${climbH} m</text>
+          <text x="${(wallX + broX) / 2}" y="${groundY + 17}" text-anchor="middle" fill="#38BDF8" font-size="11" font-family="JetBrains Mono" font-weight="700">${distWall} m du mur</text>
+          <text x="${(wallX + broX) / 2 + 16}" y="${(groundY + topY) / 2 - 4}" text-anchor="start" fill="#4ADE80" font-size="12" font-family="JetBrains Mono" font-weight="800">${directDist.toFixed(1)} m</text>
+        </svg>
+
+        <div class="slider-group">
+          <label><span>Hauteur de ton frère sur la paroi</span><strong class="mono" style="color:#C084FC">${climbH} m</strong></label>
+          <input type="range" id="climb-H" min="4" max="20" step="1" value="${climbH}" />
+        </div>
+        <div class="slider-group">
+          <label><span>Ta distance au pied du mur</span><strong class="mono txt-cyan">${distWall} m</strong></label>
+          <input type="range" id="climb-D" min="1" max="12" step="1" value="${distWall}" />
+        </div>
+
+        <div class="case-explain">
+          <div><strong>Pourquoi Pythagore ?</strong> Le mur vertical et le sol plat forment un <strong>angle droit (90°)</strong>. La distance directe entre vous deux est l’hypoténuse du triangle rectangle !</div>
+          <div><strong>Calcul :</strong> <span class="mono">d = √(${distWall}² + ${climbH}²) = √(${distWall * distWall} + ${climbH * climbH}) = √${distWall * distWall + climbH * climbH} = <strong class="txt-green">${directDist.toFixed(2).replace(/\.00$/, '')} m</strong></span>.</div>
+          <div><strong>Astuce corde :</strong> pour l’assurer en moulinette depuis cet endroit, il faut <span class="mono">${climbH} m</span> (côté grimpeur) + <span class="mono">${directDist.toFixed(1)} m</span> (jusqu’à toi) + les nœuds → prévoir une corde d’au moins <strong>${ropeMin} m</strong> !</div>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#climb-H').addEventListener('input', (e) => { climbH = Number(e.target.value); draw(); });
+    container.querySelector('#climb-D').addEventListener('input', (e) => { distWall = Number(e.target.value); draw(); });
+  }
+  draw();
+}
+
+// ============================================================================
+// CAS CONCRET #4 & #5: BUILDING SHADOW & ROOM SPACE
 // ============================================================================
 export function mountBuildingHack(container) {
   let stickShadow = 1.5;
@@ -168,27 +488,25 @@ export function mountBuildingHack(container) {
 
     container.innerHTML = `
       <div class="hack-sim-box">
-        <div class="prof-section-lbl" style="color:#4ADE80">Simulateur live · Mesure un building par son ombre</div>
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <span class="hack-tag">Cas concret #4 · Thalès</span>
+          <span class="mono muted" style="font-size:11.5px">Sans mètre ni drone</span>
+        </div>
+        <h3 class="hack-title">Mesurer la hauteur d’un building juste avec son ombre</h3>
         <svg class="lab-svg" viewBox="0 0 320 132">
-          <!-- Sun -->
           <circle cx="34" cy="24" r="10" fill="#F59E0B" opacity="0.85"/>
-          <!-- Ground -->
           <line x1="16" y1="108" x2="306" y2="108" stroke="#334155" stroke-width="2"/>
-          <!-- Building -->
           <rect x="76" y="24" width="38" height="84" rx="2" fill="#1E293B" stroke="#60A5FA" stroke-width="2"/>
-          <!-- Windows -->
           <rect x="84" y="34" width="8" height="8" fill="#60A5FA" opacity="0.5"/>
           <rect x="98" y="34" width="8" height="8" fill="#60A5FA" opacity="0.5"/>
           <rect x="84" y="50" width="8" height="8" fill="#60A5FA" opacity="0.5"/>
           <rect x="98" y="50" width="8" height="8" fill="#60A5FA" opacity="0.5"/>
           <rect x="84" y="66" width="8" height="8" fill="#60A5FA" opacity="0.5"/>
           <rect x="98" y="66" width="8" height="8" fill="#60A5FA" opacity="0.5"/>
-          <!-- Building sun ray & shadow -->
           <line x1="114" y1="24" x2="210" y2="108" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="4 3"/>
           <line x1="114" y1="108" x2="210" y2="108" stroke="#38BDF8" stroke-width="4"/>
           <text x="162" y="123" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-family="JetBrains Mono">Ombre : ${buildingShadow} m</text>
           <text x="69" y="68" text-anchor="end" fill="#4ADE80" font-size="12" font-family="JetBrains Mono" font-weight="700">${height.toFixed(1)} m</text>
-          <!-- 1m stick -->
           <line x1="246" y1="84" x2="246" y2="108" stroke="#F4F4F6" stroke-width="3"/>
           <line x1="246" y1="84" x2="286" y2="108" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="3 3"/>
           <line x1="246" y1="108" x2="286" y2="108" stroke="#F59E0B" stroke-width="3.5"/>
@@ -232,7 +550,11 @@ export function mountRoomHack(container) {
 
     container.innerHTML = `
       <div class="hack-sim-box">
-        <div class="prof-section-lbl" style="color:var(--accent-light)">Simulateur live · Calcule une chambre (m, m², m³ &amp; diagonale)</div>
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <span class="hack-tag">Cas concret #5 · m, m², m³</span>
+          <span class="mono muted" style="font-size:11.5px">Espace d’une pièce</span>
+        </div>
+        <h3 class="hack-title">Calculer sa chambre : plinthes, sol, volume d’air &amp; diagonale</h3>
         <div class="room-metrics">
           <div class="rm-tile">
             <span class="rm-lbl">Plinthes (Périmètre)</span>

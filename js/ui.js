@@ -1,7 +1,15 @@
 // UI Views — Sobre, moderne, explications concrètes "Prof" & Décomposeur d'exos
 import { CHAPTERS, getChapter } from './curriculum.js';
 import { PROF_GUIDES, renderTrigCheatSheetSvg } from './prof_guides.js';
-import { MATH_HACKS, BASES_MODULES, mountBuildingHack, mountRoomHack } from './extras.js';
+import {
+  MATH_HACKS,
+  BASES_MODULES,
+  mountWheelHack,
+  mountRoofHack,
+  mountClimbingHack,
+  mountBuildingHack,
+  mountRoomHack
+} from './extras.js';
 import { LAB_LIST, renderLab, renderExerciseDiagram } from './labs.js';
 import {
   evaluatePolyAnswer,
@@ -112,9 +120,9 @@ export function renderHomeView(container, state, actions) {
 
     <div class="shortcut-row">
       <button class="shortcut-card" id="btn-home-hacks">
-        <span class="sc-kicker txt-green">Hacks · Vraie vie</span>
-        <span class="sc-title">Astuces qui bluffent</span>
-        <span class="sc-sub">Mesurer un building, une chambre, 8% de 50…</span>
+        <span class="sc-kicker txt-green">Cas concrets · Vraie vie</span>
+        <span class="sc-title">Hacks &amp; Exemples</span>
+        <span class="sc-sub">Roue 20"/26" &amp; π, toit/tuiles, escalade, building…</span>
       </button>
       <button class="shortcut-card" id="btn-home-bases">
         <span class="sc-kicker txt-cyan">00 · Kit de départ</span>
@@ -246,16 +254,23 @@ export function renderFichesView(container, activeFicheId, actions) {
   if (currentId === 'hacks') {
     container.innerHTML = `
       <div class="section-head">
-        <h2 class="section-title">Hacks &amp; Super-pouvoirs Maths</h2>
-        <span class="muted" style="font-size:12px">Hors cursus · Vraie vie</span>
+        <h2 class="section-title">Cas concrets &amp; Hacks Maths</h2>
+        <span class="muted" style="font-size:12px">Vraie vie · Zéro blabla</span>
       </div>
       ${tabsHtml}
       <p class="muted" style="margin:0; font-size:13.5px">
-        Des trucs concrets et rapides que l’école oublie souvent de montrer — pour mesurer un immeuble, calculer une pièce ou calculer de tête plus vite qu’une calculette.
+        Des vrais cas de tous les jours (roue de vélo &amp; π, tuiles d’un toit, escalade, building, chambre, pizza…) pour voir concrètement à quoi servent les maths.
       </p>
 
+      <div id="sim-wheel-slot"></div>
+      <div id="sim-roof-slot"></div>
+      <div id="sim-climbing-slot"></div>
       <div id="sim-building-slot"></div>
       <div id="sim-room-slot"></div>
+
+      <div class="section-head" style="margin-top:6px">
+        <h3 class="section-title" style="font-size:16px">Autres classiques &amp; astuces qui bluffent</h3>
+      </div>
 
       <div class="hacks-stack">
         ${MATH_HACKS.map((h) => `
@@ -275,6 +290,9 @@ export function renderFichesView(container, activeFicheId, actions) {
       </div>
     `;
 
+    mountWheelHack(container.querySelector('#sim-wheel-slot'));
+    mountRoofHack(container.querySelector('#sim-roof-slot'));
+    mountClimbingHack(container.querySelector('#sim-climbing-slot'));
     mountBuildingHack(container.querySelector('#sim-building-slot'));
     mountRoomHack(container.querySelector('#sim-room-slot'));
     container.querySelectorAll('[data-fiche-tab]').forEach((btn) => {
