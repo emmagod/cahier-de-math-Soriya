@@ -257,59 +257,128 @@ export function renderFichesView(container, activeFicheId, actions) {
   `;
 
   if (currentId === 'hacks') {
+    const cases = [
+      { id: 'room', tag: 'Périmètre · Aire · x', title: 'Chambre · LED & Carreaux', sub: 'Ruban LED, 50×50 cm, formes bizarres', mount: mountRoomHack },
+      { id: 'eqcake', tag: '+ → − · 3x → ÷3', title: 'Équations · Gâteaux', sub: 'Pourquoi ça s’inverse des 2 côtés', mount: mountEquationCakeHack },
+      { id: 'banana', tag: 'Poser x · Belize/Bali', title: 'Plantation · Bananiers', sub: 'Aire, espacement, équation & marché', mount: mountBananaHack },
+      { id: 'wheel', tag: 'Pouces · Ficelle · π', title: 'Roue BMX 20" / VTT 26"', sub: 'Rayon, trace 1,60 m au sol, π × r²', mount: mountWheelHack },
+      { id: 'roof', tag: 'Pythagore · 2 pans', title: 'Toit maison · Tuiles', sub: 'Longueur inclinée, m² & commande', mount: mountRoofHack },
+      { id: 'climbing', tag: 'Pythagore · Corde', title: 'Escalade · Avec ton frère', sub: 'Distance à 5 m du mur & corde', mount: mountClimbingHack },
+      { id: 'building', tag: 'Thalès · Soleil', title: 'Building · Par son ombre', sub: 'Mesurer un immeuble avec 1 bâton', mount: mountBuildingHack },
+      { id: 'insulation', tag: '4 murs · Volume', title: 'Isoler les 4 murs', sub: 'Plaques de 3 m² & air à chauffer', mount: mountInsulationHack },
+      { id: 'estate', tag: '1 ha · 10 ha · 1 km²', title: 'Parc château · Hectares', sub: 'Grille 100 ha, clôture & vélo', mount: mountEstateHack },
+      { id: 'jump', tag: '% vs ° · Brouettes', title: 'Bosse BMX · Pente & Terre', sub: 'Pente 10% ≠ 10°, 100% = 45°, m³', mount: mountJumpHack }
+    ];
+
+    let activeCaseId = null;
+    let showBonusHacks = false;
+
     container.innerHTML = `
       <div class="section-head">
-        <h2 class="section-title">Cas concrets &amp; Hacks Maths</h2>
-        <span class="muted" style="font-size:12px">Vraie vie · Zéro blabla</span>
+        <h2 class="section-title">Cas concrets &amp; Hacks</h2>
+        <span class="muted" style="font-size:12px">10 cas interactifs</span>
       </div>
       ${tabsHtml}
-      <p class="muted" style="margin:0; font-size:13.5px">
-        Des vrais cas de tous les jours (roue de vélo &amp; π, tuiles d’un toit, escalade, building, chambre, pizza…) pour voir concrètement à quoi servent les maths.
+      <p class="muted" style="margin:0; font-size:13px">
+        Touche une tuile pour ouvrir le cas concret, ses schémas et ses exos infinis. Retouche-la (ou <strong>✕ Fermer</strong>) pour la replier.
       </p>
 
-      <div id="sim-room-slot"></div>
-      <div id="sim-eqcake-slot"></div>
-      <div id="sim-banana-slot"></div>
-      <div id="sim-wheel-slot"></div>
-      <div id="sim-roof-slot"></div>
-      <div id="sim-climbing-slot"></div>
-      <div id="sim-building-slot"></div>
-      <div id="sim-insulation-slot"></div>
-      <div id="sim-estate-slot"></div>
-      <div id="sim-jump-slot"></div>
-
-      <div class="section-head" style="margin-top:6px">
-        <h3 class="section-title" style="font-size:16px">Autres classiques &amp; astuces qui bluffent</h3>
+      <div class="cases-tile-grid" data-cases-grid>
+        ${cases.map((c) => `
+          <button type="button" class="case-tile" data-case-id="${c.id}">
+            <span class="ct-tag">${c.tag}</span>
+            <span class="ct-title">${c.title}</span>
+            <span class="ct-sub">${c.sub}</span>
+          </button>
+        `).join('')}
       </div>
 
-      <div class="hacks-stack">
-        ${MATH_HACKS.map((h) => `
-          <article class="hack-card">
-            <span class="hack-tag">${h.tag}</span>
-            <h3 class="hack-title">${h.title}</h3>
-            <p class="hack-wow">${h.wow}</p>
-            <p class="prof-p">${h.how}</p>
-            ${h.examples ? `
-              <div class="prof-worked" style="margin-top:4px">
-                ${h.examples.map((ex) => `<div class="prof-worked-step">${ex}</div>`).join('')}
-              </div>
-            ` : ''}
-            ${h.bonus ? `<div class="hack-bonus"><strong>Bonus :</strong> ${h.bonus}</div>` : ''}
-          </article>
-        `).join('')}
+      <div class="active-case-wrap hidden" data-active-case-wrap>
+        <div class="active-case-bar">
+          <span class="mono muted" style="font-size:12px" data-active-case-label></span>
+          <button type="button" class="back-btn" data-close-case>✕ Fermer</button>
+        </div>
+        <div data-active-case-mount></div>
+        <button type="button" class="btn-secondary btn-full" data-close-case style="margin-top:8px">
+          ✕ Fermer ce cas et revenir aux 10 tuiles
+        </button>
+      </div>
+
+      <div class="prof-box" style="margin-top:4px">
+        <button type="button" class="prof-toggle" data-toggle-bonus>
+          <span class="prof-toggle-left">
+            <span class="prof-kicker">Bonus · 10 astuces express</span>
+            <span class="prof-title">Pizza 40 cm, 8% de 50, Orage ÷ 3, × 11, 42 plis…</span>
+          </span>
+          <span class="prof-chevron" data-bonus-chev>+</span>
+        </button>
+        <div class="prof-body hidden" data-bonus-body>
+          <div class="hacks-stack">
+            ${MATH_HACKS.map((h) => `
+              <article class="hack-card">
+                <span class="hack-tag">${h.tag}</span>
+                <h3 class="hack-title">${h.title}</h3>
+                <p class="hack-wow">${h.wow}</p>
+                <p class="prof-p">${h.how}</p>
+                ${h.examples ? `
+                  <div class="prof-worked" style="margin-top:4px">
+                    ${h.examples.map((ex) => `<div class="prof-worked-step">${ex}</div>`).join('')}
+                  </div>
+                ` : ''}
+                ${h.bonus ? `<div class="hack-bonus"><strong>Bonus :</strong> ${h.bonus}</div>` : ''}
+              </article>
+            `).join('')}
+          </div>
+        </div>
       </div>
     `;
 
-    mountRoomHack(container.querySelector('#sim-room-slot'));
-    mountEquationCakeHack(container.querySelector('#sim-eqcake-slot'));
-    mountBananaHack(container.querySelector('#sim-banana-slot'));
-    mountWheelHack(container.querySelector('#sim-wheel-slot'));
-    mountRoofHack(container.querySelector('#sim-roof-slot'));
-    mountClimbingHack(container.querySelector('#sim-climbing-slot'));
-    mountBuildingHack(container.querySelector('#sim-building-slot'));
-    mountInsulationHack(container.querySelector('#sim-insulation-slot'));
-    mountEstateHack(container.querySelector('#sim-estate-slot'));
-    mountJumpHack(container.querySelector('#sim-jump-slot'));
+    const gridEl = container.querySelector('[data-cases-grid]');
+    const wrapEl = container.querySelector('[data-active-case-wrap]');
+    const mountEl = container.querySelector('[data-active-case-mount]');
+    const labelEl = container.querySelector('[data-active-case-label]');
+
+    function selectCase(id) {
+      if (activeCaseId === id || !id) {
+        activeCaseId = null;
+        wrapEl.classList.add('hidden');
+        mountEl.innerHTML = '';
+        gridEl.querySelectorAll('.case-tile').forEach((t) => t.classList.remove('active'));
+        return;
+      }
+      const chosen = cases.find((c) => c.id === id);
+      if (!chosen) return;
+      activeCaseId = id;
+      gridEl.querySelectorAll('.case-tile').forEach((t) => {
+        t.classList.toggle('active', t.dataset.caseId === id);
+      });
+      labelEl.textContent = chosen.title;
+      mountEl.innerHTML = '';
+      wrapEl.classList.remove('hidden');
+      chosen.mount(mountEl);
+      wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    gridEl.querySelectorAll('.case-tile').forEach((btn) => {
+      btn.addEventListener('click', () => selectCase(btn.dataset.caseId));
+    });
+
+    container.querySelectorAll('[data-close-case]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectCase(null);
+        gridEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    const bonusToggle = container.querySelector('[data-toggle-bonus]');
+    const bonusBody = container.querySelector('[data-bonus-body]');
+    const bonusChev = container.querySelector('[data-bonus-chev]');
+    bonusToggle.addEventListener('click', () => {
+      showBonusHacks = !showBonusHacks;
+      bonusBody.classList.toggle('hidden', !showBonusHacks);
+      bonusChev.textContent = showBonusHacks ? '−' : '+';
+    });
+
     container.querySelectorAll('[data-fiche-tab]').forEach((btn) => {
       btn.addEventListener('click', () => actions.openFiche(btn.dataset.ficheTab));
     });

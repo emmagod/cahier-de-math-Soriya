@@ -1935,3 +1935,69 @@ button {
   display: flex;
   justify-content: flex-start;
 }
+
+/* Compact 2-Column Tile Grid for the 10 Real-World Cases */
+.cases-tile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.case-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.case-tile:active {
+  transform: scale(0.98);
+}
+
+.case-tile.active {
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.14);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+}
+
+.ct-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4ADE80;
+}
+
+.ct-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.ct-sub {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  line-height: 1.3;
+}
+
+.active-case-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-margin-top: 66px;
+}
+
+.active-case-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px;
+}
