@@ -11,7 +11,8 @@ import {
   mountRoomHack,
   mountInsulationHack,
   mountEstateHack,
-  mountJumpHack
+  mountJumpHack,
+  mountEquationCakeHack
 } from './extras.js';
 import { LAB_LIST, renderLab, renderExerciseDiagram } from './labs.js';
 import {
@@ -265,11 +266,12 @@ export function renderFichesView(container, activeFicheId, actions) {
         Des vrais cas de tous les jours (roue de vélo &amp; π, tuiles d’un toit, escalade, building, chambre, pizza…) pour voir concrètement à quoi servent les maths.
       </p>
 
+      <div id="sim-room-slot"></div>
+      <div id="sim-eqcake-slot"></div>
       <div id="sim-wheel-slot"></div>
       <div id="sim-roof-slot"></div>
       <div id="sim-climbing-slot"></div>
       <div id="sim-building-slot"></div>
-      <div id="sim-room-slot"></div>
       <div id="sim-insulation-slot"></div>
       <div id="sim-estate-slot"></div>
       <div id="sim-jump-slot"></div>
@@ -296,11 +298,12 @@ export function renderFichesView(container, activeFicheId, actions) {
       </div>
     `;
 
+    mountRoomHack(container.querySelector('#sim-room-slot'));
+    mountEquationCakeHack(container.querySelector('#sim-eqcake-slot'));
     mountWheelHack(container.querySelector('#sim-wheel-slot'));
     mountRoofHack(container.querySelector('#sim-roof-slot'));
     mountClimbingHack(container.querySelector('#sim-climbing-slot'));
     mountBuildingHack(container.querySelector('#sim-building-slot'));
-    mountRoomHack(container.querySelector('#sim-room-slot'));
     mountInsulationHack(container.querySelector('#sim-insulation-slot'));
     mountEstateHack(container.querySelector('#sim-estate-slot'));
     mountJumpHack(container.querySelector('#sim-jump-slot'));

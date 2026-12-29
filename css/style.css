@@ -1824,6 +1824,21 @@ button {
   color: var(--accent-light);
 }
 
+.mq-refresh {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3px 8px;
+}
+
+.mq-refresh:active {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 .mq-dots {
   display: flex;
   gap: 5px;

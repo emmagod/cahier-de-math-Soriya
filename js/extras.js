@@ -179,37 +179,48 @@ export const BASES_MODULES = [
   }
 ];
 
+function rPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
 // ============================================================================
-// REUSABLE 3-STEP GUIDED MINI-QUIZ ("Prendre par la main" + Encouragements)
+// REUSABLE INFINITE GUIDED MINI-QUIZ ("Prendre par la main" + Exos infinis)
 // ============================================================================
-function mountGuidedMiniQuiz(host, title, steps) {
+function mountGuidedMiniQuiz(host, title, buildSteps) {
+  let round = 0;
+  let steps = buildSteps(false);
   let stepIdx = 0;
   let showHint = false;
   let solvedStep = false;
   let finishedAll = false;
-  let feedback = null; // { status, text }
+  let feedback = null;
   let currentVal = '';
+
+  function startNewSeries(randomize = true) {
+    if (randomize) round++;
+    steps = buildSteps(randomize);
+    stepIdx = 0;
+    showHint = false;
+    solvedStep = false;
+    finishedAll = false;
+    feedback = null;
+    currentVal = '';
+    render();
+  }
 
   function render() {
     if (finishedAll) {
       host.innerHTML = `
         <div class="mini-quiz done-box">
-          <div class="mq-done-title">✓ Parcours bouclé (${steps.length}/${steps.length})</div>
+          <div class="mq-done-title">✓ Série ${round + 1} bouclée (${steps.length}/${steps.length})</div>
           <p class="mq-done-text">
-            Franchement bien joué : tu viens de passer du cas concret aux maths d’école sans bloquer. C’est exactement comme ça qu’on devient bon !
+            Franchement bien joué : tu viens de passer du concret aux maths d’école sans bloquer. Plus tu refais ce petit parcours avec d’autres chiffres, plus x devient naturel !
           </p>
-          <button type="button" class="btn-ghost" data-mq-restart>Refaire ces ${steps.length} mini-exos</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn-primary" style="flex:1" data-mq-more>Nouvelle série · nouveaux chiffres ↻</button>
+          </div>
         </div>
       `;
-      host.querySelector('[data-mq-restart]').addEventListener('click', () => {
-        stepIdx = 0;
-        showHint = false;
-        solvedStep = false;
-        finishedAll = false;
-        feedback = null;
-        currentVal = '';
-        render();
-      });
+      host.querySelector('[data-mq-more]').addEventListener('click', () => startNewSeries(true));
       return;
     }
 
@@ -220,8 +231,11 @@ function mountGuidedMiniQuiz(host, title, steps) {
       <div class="mini-quiz">
         <div class="mq-head">
           <span class="mq-kicker">${title}</span>
-          <div class="mq-dots">
-            ${steps.map((_, i) => `<span class="mq-dot ${i < stepIdx ? 'done' : i === stepIdx ? 'current' : ''}"></span>`).join('')}
+          <div style="display:flex; align-items:center; gap:8px">
+            <button type="button" class="mq-refresh" data-mq-new title="Générer d'autres chiffres">↻ Autres chiffres</button>
+            <div class="mq-dots">
+              ${steps.map((_, i) => `<span class="mq-dot ${i < stepIdx ? 'done' : i === stepIdx ? 'current' : ''}"></span>`).join('')}
+            </div>
           </div>
         </div>
 
@@ -260,7 +274,7 @@ function mountGuidedMiniQuiz(host, title, steps) {
           ${showHint ? `<div class="hint-box">${st.hint}</div>` : ''}
         ` : `
           <button type="button" class="btn-green btn-full" data-mq-next>
-            ${stepIdx < steps.length - 1 ? `Étape suivante (${stepIdx + 2}/${steps.length}) →` : 'Terminer cette mini-série ✓'}
+            ${stepIdx < steps.length - 1 ? `Étape suivante (${stepIdx + 2}/${steps.length}) →` : 'Terminer cette série ✓'}
           </button>
         `}
       </div>
@@ -270,6 +284,7 @@ function mountGuidedMiniQuiz(host, title, steps) {
     const checkBtn = host.querySelector('[data-mq-check]');
     const hintBtn = host.querySelector('[data-mq-hint]');
     const nextBtn = host.querySelector('[data-mq-next]');
+    const newBtn = host.querySelector('[data-mq-new]');
 
     function validate() {
       const val = inp ? inp.value : currentVal;
@@ -287,6 +302,7 @@ function mountGuidedMiniQuiz(host, title, steps) {
       render();
     }
 
+    if (newBtn) newBtn.addEventListener('click', () => startNewSeries(true));
     if (inp) {
       inp.addEventListener('input', () => { currentVal = inp.value; });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') validate(); });
@@ -345,7 +361,7 @@ export function mountWheelHack(container) {
 
       <div class="story-intro">
         <p>Quand on parle d’une roue de <strong>20 pouces</strong> (BMX) ou de <strong>26 pouces</strong> (VTT), ce sont des mesures américaines : <strong>1 pouce vaut 2,54 cm</strong>. Ce chiffre donne toujours le <strong>diamètre</strong> total de la roue (de tout en bas du pneu jusqu’à tout en haut). Le <strong>rayon</strong>, c’est littéralement la longueur d’un rayon en métal du centre jusqu’au bord — donc la moitié du diamètre.</p>
-        <p>Et si tu mets une goutte de peinture sur ton pneu et que tu fais <strong>un tour complet de roue par terre</strong>, la trace laissée au sol correspond exactement au <strong>périmètre</strong> de la roue. Essaie en faisant glisser le curseur juste en dessous :</p>
+        <p>Et c’est quoi le <strong>périmètre</strong> ? Imagine que tu <strong>coupes ton pneu de BMX et que tu le mettes tout à plat par terre</strong> : si tu sors un mètre, il mesure exactement <strong>1,60 m</strong> ! Tu peux même le tester en vrai sur ton vélo avec une <strong>ficelle</strong> : fais le tour complet du pneu, tends la ficelle à côté d’un mètre → ça correspond exactement à la trace d’<strong>un tour complet de roue au sol</strong> !</p>
       </div>
 
       <div class="preset-row" data-wheel-tabs>
@@ -471,37 +487,43 @@ export function mountWheelHack(container) {
   });
   update();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-wheel-quiz]'), 'À toi de tester · Roue & π', [
-    {
-      label: 'Concret facile',
-      question: 'Une roue de vélo a un diamètre de 60 cm. Quelle est la longueur d’un rayon métallique (en cm) ?',
-      type: 'numeric',
-      expectedValue: 30,
-      hint: 'Le rayon part du centre jusqu’au bord : c’est exactement la moitié du diamètre (60 ÷ 2).',
-      praise: 'Nickel ! Rayon = moitié du diamètre (30 cm). On continue sur la distance au sol :'
-    },
-    {
-      label: '1 tour de roue au sol',
-      question: 'Toujours avec cette roue de 60 cm de diamètre, combien de cm avance-t-elle en 1 tour complet ? (Prends π ≈ 3,14)',
-      formula: 'Périmètre = π × Diamètre = 3,14 × 60',
-      type: 'numeric',
-      expectedValue: 188.4,
-      tolerance: 0.6,
-      hint: 'Calcule 3,14 × 60 (astuce : 3 × 60 = 180, et 0,14 × 60 = 8,4 → 188,4 cm).',
-      praise: 'Bien joué ! En 1 tour complet, la roue avance de 188,4 cm (presque 1,90 m). Dernier cran, version cours avec x :'
-    },
-    {
-      label: 'Version cours (avec x)',
-      school: true,
-      question: 'Un cercle a un rayon égal à (x + 2). Son diamètre vaut le double : développe et réduis 2(x + 2) :',
-      formula: 'Diamètre = 2(x + 2)',
-      type: 'poly',
-      expectedPoly: { a: 0, b: 2, c: 4 },
-      placeholder: 'Ex : 2x + 4',
-      hint: 'Distribue le 2 sur x puis sur +2 : (2 × x) + (2 × 2).',
-      praise: 'Parfait ! 2(x + 2) = 2x + 4. Tu viens de relier une roue de vélo à la distributivité du cours.'
-    }
-  ]);
+  mountGuidedMiniQuiz(container.querySelector('[data-wheel-quiz]'), 'Exos infinis · Roue & π', (rand) => {
+    const d = rand ? rPick([40, 50, 60, 70, 80]) : 60;
+    const r = d / 2;
+    const perim = Number((3.14 * d).toFixed(1));
+    const b = rand ? rInt(2, 6) : 2;
+    return [
+      {
+        label: 'Concret facile',
+        question: `Une roue de vélo a un diamètre de ${d} cm. Quelle est la longueur d’un rayon métallique (en cm) ?`,
+        type: 'numeric',
+        expectedValue: r,
+        hint: `Le rayon part du centre jusqu’au bord : c’est la moitié du diamètre (${d} ÷ 2).`,
+        praise: `Nickel ! Rayon = ${r} cm (moitié du diamètre). On continue sur la distance au sol :`
+      },
+      {
+        label: '1 tour de roue au sol',
+        question: `Toujours avec cette roue de ${d} cm de diamètre, combien de cm avance-t-elle en 1 tour complet ? (Prends π ≈ 3,14)`,
+        formula: `Périmètre = π × Diamètre = 3,14 × ${d}`,
+        type: 'numeric',
+        expectedValue: perim,
+        tolerance: 0.8,
+        hint: `Calcule 3,14 × ${d} = ${String(perim).replace('.', ',')} cm.`,
+        praise: `Bien joué ! En 1 tour complet, la roue avance de ${String(perim).replace('.', ',')} cm. Dernier cran, version cours avec x :`
+      },
+      {
+        label: 'Version cours (avec x)',
+        school: true,
+        question: `Un cercle a un rayon égal à (x + ${b}). Son diamètre vaut le double : développe et réduis 2(x + ${b}) :`,
+        formula: `Diamètre = 2(x + ${b})`,
+        type: 'poly',
+        expectedPoly: { a: 0, b: 2, c: 2 * b },
+        placeholder: `Ex : 2x + ${2 * b}`,
+        hint: `Distribue le 2 sur x (= 2x) puis sur +${b} (= +${2 * b}).`,
+        praise: `Parfait ! 2(x + ${b}) = 2x + ${2 * b}. Tu viens de relier une roue de vélo à la distributivité.`
+      }
+    ];
+  });
 }
 
 // ============================================================================
@@ -590,37 +612,44 @@ export function mountRoofHack(container) {
   container.querySelector('#roof-H').addEventListener('input', (e) => { roofH = Number(e.target.value); update(); });
   update();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-roof-quiz]'), 'À toi de tester · Toit & Tuiles', [
-    {
-      label: 'Longueur de la pente',
-      question: 'Un toit a une demi-largeur de 4 m au sol et une hauteur sous pointe de 3 m. Combien mesure le pan incliné (en m) ?',
-      formula: 'Pan² = 4² + 3²',
-      type: 'numeric',
-      expectedValue: 5,
-      hint: 'Pythagore : 4² + 3² = 16 + 9 = 25, puis √25 = 5 m (le fameux 3-4-5 !).',
-      praise: 'Exact ! 5 m de pente. Maintenant on calcule la surface totale des 2 côtés du toit :'
-    },
-    {
-      label: 'Surface + tuiles',
-      question: 'La maison fait 10 m de long et chaque pan mesure 5 m de large. Quelle est la surface TOTALE des 2 pans du toit (en m²) ?',
-      formula: '2 pans = 2 × (10 × 5)',
-      type: 'numeric',
-      expectedValue: 100,
-      hint: 'Un côté = 10 × 5 = 50 m². Il y a 2 côtés identiques → 50 × 2 = 100 m² (soit 1 200 tuiles à 12/m² !).',
-      praise: 'Super ! 100 m² au total. Dernière étape version cours de maths avec x :'
-    },
-    {
-      label: 'Version cours (avec x)',
-      school: true,
-      question: 'Un pan de toit mesure 5 m de large et (2x + 3) m de long. Développe son aire : 5(2x + 3) :',
-      formula: 'Aire d’un pan = 5(2x + 3)',
-      type: 'poly',
-      expectedPoly: { a: 0, b: 10, c: 15 },
-      placeholder: 'Ex : 10x + 15',
-      hint: 'Distribue 5 sur 2x (= 10x) puis sur +3 (= +15).',
-      praise: 'Nickel ! 5(2x + 3) = 10x + 15 m². Tu gères la formule avec x comme si c’étaient de vrais mètres.'
-    }
-  ]);
+  mountGuidedMiniQuiz(container.querySelector('[data-roof-quiz]'), 'Exos infinis · Toit & Tuiles', (rand) => {
+    const [b, h, hyp] = rand ? rPick([[4, 3, 5], [8, 6, 10], [12, 5, 13]]) : [4, 3, 5];
+    const houseL = rand ? rPick([10, 12, 14, 16]) : 10;
+    const totalArea = 2 * houseL * hyp;
+    const a = rand ? rPick([2, 3]) : 2;
+    const c = rand ? rPick([2, 3, 4]) : 3;
+    return [
+      {
+        label: 'Longueur de la pente',
+        question: `Un toit a une demi-largeur de ${b} m au sol et une hauteur sous pointe de ${h} m. Combien mesure le pan incliné (en m) ?`,
+        formula: `Pan² = ${b}² + ${h}²`,
+        type: 'numeric',
+        expectedValue: hyp,
+        hint: `Pythagore : ${b}² + ${h}² = ${b * b} + ${h * h} = ${hyp * hyp}, puis √${hyp * hyp} = ${hyp} m.`,
+        praise: `Exact ! ${hyp} m de pente. Maintenant la surface totale des 2 côtés du toit :`
+      },
+      {
+        label: 'Surface des 2 pans',
+        question: `La maison fait ${houseL} m de long et chaque pan mesure ${hyp} m de large. Quelle est la surface TOTALE des 2 pans du toit (en m²) ?`,
+        formula: `2 pans = 2 × (${houseL} × ${hyp})`,
+        type: 'numeric',
+        expectedValue: totalArea,
+        hint: `Un côté = ${houseL} × ${hyp} = ${houseL * hyp} m². Les 2 côtés = ${totalArea} m².`,
+        praise: `Super ! ${totalArea} m² au total. Dernière étape version cours avec x :`
+      },
+      {
+        label: 'Version cours (avec x)',
+        school: true,
+        question: `Un pan de toit mesure ${hyp} m de large et (${a}x + ${c}) m de long. Développe son aire : ${hyp}(${a}x + ${c}) :`,
+        formula: `Aire d’un pan = ${hyp}(${a}x + ${c})`,
+        type: 'poly',
+        expectedPoly: { a: 0, b: hyp * a, c: hyp * c },
+        placeholder: `Ex : ${hyp * a}x + ${hyp * c}`,
+        hint: `Distribue ${hyp} sur ${a}x (= ${hyp * a}x) puis sur +${c} (= +${hyp * c}).`,
+        praise: `Nickel ! ${hyp}(${a}x + ${c}) = ${hyp * a}x + ${hyp * c} m². Tu gères la formule avec x.`
+      }
+    ];
+  });
 }
 
 // ============================================================================
@@ -713,36 +742,40 @@ export function mountClimbingHack(container) {
   container.querySelector('#climb-D').addEventListener('input', (e) => { distWall = Number(e.target.value); update(); });
   update();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-climb-quiz]'), 'À toi de tester · Escalade', [
-    {
-      label: 'Distance directe',
-      question: 'Ton frère est monté à 8 m de haut, et tu es reculé à 6 m du mur. Quelle distance directe vous sépare (en m) ?',
-      formula: 'd² = 6² + 8²',
-      type: 'numeric',
-      expectedValue: 10,
-      hint: '6² + 8² = 36 + 64 = 100. Quel nombre multiplié par lui-même donne 100 ? √100 = 10 !',
-      praise: 'Impeccable ! Vous êtes exactement à 10 m l’un de l’autre. On vérifie la corde :'
-    },
-    {
-      label: 'Longueur de corde',
-      question: 'Pour l’assurer en moulinette (8 m côté mur + 10 m en diagonale jusqu’à toi + 2 m pour les nœuds), combien de mètres de corde faut-il ?',
-      type: 'numeric',
-      expectedValue: 20,
-      hint: 'Additionne simplement les 3 morceaux : 8 + 10 + 2.',
-      praise: 'Bien vu : 20 m minimum ! Maintenant un mini-exo type école :'
-    },
-    {
-      label: 'Version cours (avec x)',
-      school: true,
-      question: 'Dans le calcul d’un côté, on tombe sur l’expression (x + 3)². Développe et réduis (x + 3)(x + 3) :',
-      formula: '(x + 3)(x + 3)',
-      type: 'poly',
-      expectedPoly: { a: 1, b: 6, c: 9 },
-      placeholder: 'Ex : x² + 6x + 9',
-      hint: '4 produits : x×x = x², x×3 = +3x, 3×x = +3x, 3×3 = +9. Puis regroupe 3x + 3x = 6x.',
-      praise: 'Solide ! x² + 6x + 9. Tu n’as même pas oublié le double produit 6x !'
-    }
-  ]);
+  mountGuidedMiniQuiz(container.querySelector('[data-climb-quiz]'), 'Exos infinis · Escalade', (rand) => {
+    const [d, h, hyp] = rand ? rPick([[6, 8, 10], [5, 12, 13], [3, 4, 5], [9, 12, 15]]) : [6, 8, 10];
+    const k = rand ? rInt(2, 6) : 3;
+    return [
+      {
+        label: 'Distance directe',
+        question: `Ton frère est monté à ${h} m de haut, et tu es reculé à ${d} m du mur. Quelle distance directe vous sépare (en m) ?`,
+        formula: `d² = ${d}² + ${h}²`,
+        type: 'numeric',
+        expectedValue: hyp,
+        hint: `${d}² + ${h}² = ${d * d} + ${h * h} = ${hyp * hyp}. Puis √${hyp * hyp} = ${hyp} m.`,
+        praise: `Impeccable ! Vous êtes exactement à ${hyp} m l’un de l’autre. On vérifie la corde :`
+      },
+      {
+        label: 'Longueur de corde',
+        question: `Pour l’assurer en moulinette (${h} m côté mur + ${hyp} m en diagonale jusqu’à toi + 2 m pour les nœuds), combien de mètres de corde faut-il ?`,
+        type: 'numeric',
+        expectedValue: h + hyp + 2,
+        hint: `Additionne simplement les 3 longueurs : ${h} + ${hyp} + 2.`,
+        praise: `Bien vu : ${h + hyp + 2} m minimum ! Maintenant un mini-exo type école :`
+      },
+      {
+        label: 'Version cours (avec x)',
+        school: true,
+        question: `Dans le calcul d’un côté, on tombe sur (x + ${k})². Développe et réduis (x + ${k})(x + ${k}) :`,
+        formula: `(x + ${k})(x + ${k})`,
+        type: 'poly',
+        expectedPoly: { a: 1, b: 2 * k, c: k * k },
+        placeholder: `Ex : x² + ${2 * k}x + ${k * k}`,
+        hint: `4 produits : x² + ${k}x + ${k}x + ${k * k}, puis regroupe les x (${2 * k}x).`,
+        praise: `Solide ! x² + ${2 * k}x + ${k * k}. Tu n’as pas oublié le double produit !`
+      }
+    ];
+  });
 }
 
 // ============================================================================
@@ -823,35 +856,44 @@ export function mountBuildingHack(container) {
   container.querySelector('#sim-bldg').addEventListener('input', (e) => { buildingShadow = Number(e.target.value); update(); });
   update();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-bldg-quiz]'), 'À toi de tester · Building & Thalès', [
-    {
-      label: 'Concret facile',
-      question: 'Au soleil, un bâton de 1 m fait une ombre de 2 m. À côté, un immeuble fait une ombre de 40 m. Quelle est la hauteur de l’immeuble (en m) ?',
-      formula: 'Hauteur = Ombre immeuble ÷ Ombre bâton = 40 ÷ 2',
-      type: 'numeric',
-      expectedValue: 20,
-      hint: 'L’ombre fait 2 fois la hauteur réelle. Donc hauteur = 40 ÷ 2.',
-      praise: 'Exact ! 20 m de haut (environ 6-7 étages) sans même sortir un mètre. Un deuxième :'
-    },
-    {
-      label: 'Avec un arbre',
-      question: 'Plus tard dans la journée, le bâton de 1 m fait une ombre de 0,5 m (la moitié). Un grand chêne fait une ombre de 9 m. Quelle est sa hauteur (en m) ?',
-      type: 'numeric',
-      expectedValue: 18,
-      hint: 'Diviser par 0,5 c’est doubler ! 9 ÷ 0,5 = 9 × 2 = 18 m.',
-      praise: 'Bien joué ! 18 m. Et maintenant version équation de cours :'
-    },
-    {
-      label: 'Version cours (avec x)',
-      school: true,
-      question: 'Par Thalès, on obtient l’équation 2x = 30 (où x est la hauteur d’un bâtiment). Quelle est la valeur de x ?',
-      formula: '2x = 30  →  x = ?',
-      type: 'numeric',
-      expectedValue: 15,
-      hint: 'Pour isoler x, on divise des deux côtés par 2 : x = 30 ÷ 2.',
-      praise: 'Propre ! x = 15 m. Tu vois que Thalès mène directement à une petite équation toute simple.'
-    }
-  ]);
+  mountGuidedMiniQuiz(container.querySelector('[data-bldg-quiz]'), 'Exos infinis · Building & Thalès', (rand) => {
+    const stick = rand ? rPick([2, 1.5, 0.5]) : 2;
+    const realH = rand ? rPick([12, 18, 20, 24, 30]) : 20;
+    const bShadow = Number((realH * stick).toFixed(1));
+    const treeH = rand ? rPick([10, 14, 16, 18, 22]) : 18;
+    const treeShadow = treeH / 2;
+    const eqA = rand ? rPick([2, 3, 4, 5]) : 2;
+    const eqX = rand ? rPick([8, 12, 15, 18, 20]) : 15;
+    return [
+      {
+        label: 'Concret facile',
+        question: `Au soleil, un bâton de 1 m fait une ombre de ${String(stick).replace('.', ',')} m. À côté, un immeuble fait une ombre de ${String(bShadow).replace('.', ',')} m. Quelle est sa hauteur (en m) ?`,
+        formula: `Hauteur = ${String(bShadow).replace('.', ',')} ÷ ${String(stick).replace('.', ',')}`,
+        type: 'numeric',
+        expectedValue: realH,
+        hint: `Divise l’ombre de l’immeuble par l’ombre du bâton : ${String(bShadow).replace('.', ',')} ÷ ${String(stick).replace('.', ',')} = ${realH} m.`,
+        praise: `Exact ! ${realH} m de haut sans sortir un mètre. Un deuxième :`
+      },
+      {
+        label: 'Avec un arbre',
+        question: `Plus tard, le bâton de 1 m fait une ombre de 0,5 m (la moitié). Un grand arbre fait une ombre de ${treeShadow} m. Quelle est sa hauteur (en m) ?`,
+        type: 'numeric',
+        expectedValue: treeH,
+        hint: `Diviser par 0,5 c’est doubler ! ${treeShadow} ÷ 0,5 = ${treeShadow} × 2 = ${treeH} m.`,
+        praise: `Bien joué ! ${treeH} m. Et maintenant version équation de cours :`
+      },
+      {
+        label: 'Version cours (avec x)',
+        school: true,
+        question: `Par Thalès, on obtient l’équation ${eqA}x = ${eqA * eqX} (où x est la hauteur d’un bâtiment). Quelle est la valeur de x ?`,
+        formula: `${eqA}x = ${eqA * eqX}  →  x = ?`,
+        type: 'numeric',
+        expectedValue: eqX,
+        hint: `Pour isoler x, on divise des deux côtés par ${eqA} : x = ${eqA * eqX} ÷ ${eqA}.`,
+        praise: `Propre ! x = ${eqX} m. Tu vois que Thalès mène directement à une équation simple.`
+      }
+    ];
+  });
 }
 
 export function mountRoomHack(container) {
@@ -1133,48 +1175,59 @@ export function mountRoomHack(container) {
   update();
   drawWeirdRoom();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-room-quiz]'), 'À toi de tester · Chambre & x', [
-    {
-      label: 'Ruban LED (Périmètre)',
-      question: 'Ta chambre mesure 5 m de long sur 4 m de large. Combien de mètres de ruban LED dois-tu acheter pour faire tout le tour ?',
-      formula: 'Périmètre = 5 + 4 + 5 + 4',
-      type: 'numeric',
-      expectedValue: 18,
-      hint: 'Additionne les 4 murs : 5 + 4 = 9 m pour deux murs, donc 9 × 2 = 18 m pour tout le tour.',
-      praise: 'Nickel ! Il faut 18 m de ruban LED. Maintenant on passe au carrelage du sol :'
-    },
-    {
-      label: 'Carreaux de 50 cm (Aire)',
-      question: 'Dans cette même chambre de 5 m × 4 m (= 20 m²), tu poses des carreaux de 50×50 cm (4 carreaux par m²). Combien de carreaux faut-il pour remplir tout le sol ?',
-      formula: 'Aire = 20 m²  ·  4 carreaux par m²',
-      type: 'numeric',
-      expectedValue: 80,
-      hint: 'Chaque m² prend 4 carreaux de 50×50 cm, donc 20 × 4 = 80 carreaux.',
-      praise: 'Bien joué ! 80 carreaux pour couvrir les 20 m². Maintenant, le même calcul en version exo d’école avec des x :'
-    },
-    {
-      label: 'Exo d’école (avec des x)',
-      school: true,
-      question: 'On ne connaît pas encore un bout du mur, on l’appelle x. La chambre mesure 4 m de large sur (x + 3) m de long. Développe son aire : 4(x + 3) :',
-      formula: 'Aire = 4(x + 3)',
-      type: 'poly',
-      expectedPoly: { a: 0, b: 4, c: 12 },
-      placeholder: 'Ex : 4x + 12',
-      hint: 'Distribue le 4 sur x (= 4x) puis sur +3 (= +12) → 4x + 12.',
-      praise: 'Bravo ! 4(x + 3) = 4x + 12 m². Tu viens de faire un vrai exo de 4e à partir de ta chambre !'
-    },
-    {
-      label: 'Bonus · Double distributivité',
-      school: true,
-      question: 'Un cran au-dessus : si la chambre fait (x + 2) m sur (x + 3) m, développe et réduis son aire (x + 2)(x + 3) :',
-      formula: 'Aire = (x + 2)(x + 3)',
-      type: 'poly',
-      expectedPoly: { a: 1, b: 5, c: 6 },
-      placeholder: 'Ex : x² + 5x + 6',
-      hint: '4 produits : x² + 3x + 2x + 6, puis regroupe les x (3x + 2x = 5x).',
-      praise: 'Franchement propre ! (x + 2)(x + 3) = x² + 5x + 6. Tu maîtrises la double distributivité !'
-    }
-  ]);
+  mountGuidedMiniQuiz(container.querySelector('[data-room-quiz]'), 'Exos infinis · Chambre & x', (rand) => {
+    const rL = rand ? rPick([4, 5, 6, 7]) : 5;
+    const rl = rand ? rPick([3, 4, 5]) : 4;
+    const perim = 2 * (rL + rl);
+    const area = rL * rl;
+    const tiles = area * 4;
+    const w = rand ? rPick([3, 4, 5, 6]) : 4;
+    const add = rand ? rPick([2, 3, 4, 5]) : 3;
+    const d1 = rand ? rPick([1, 2, 3, 4]) : 2;
+    const d2 = rand ? rPick([2, 3, 4, 5]) : 3;
+    return [
+      {
+        label: 'Ruban LED (Périmètre)',
+        question: `Ta chambre mesure ${rL} m de long sur ${rl} m de large. Combien de mètres de ruban LED dois-tu acheter pour faire tout le tour ?`,
+        formula: `Périmètre = ${rL} + ${rl} + ${rL} + ${rl}`,
+        type: 'numeric',
+        expectedValue: perim,
+        hint: `Additionne les 4 murs : ${rL} + ${rl} = ${rL + rl} m pour deux murs, donc × 2 = ${perim} m.`,
+        praise: `Nickel ! Il faut ${perim} m de ruban LED. Maintenant le carrelage du sol :`
+      },
+      {
+        label: 'Carreaux de 50 cm (Aire)',
+        question: `Dans cette même chambre de ${rL} m × ${rl} m (= ${area} m²), tu poses des carreaux de 50×50 cm (4 carreaux par m²). Combien de carreaux faut-il pour remplir tout le sol ?`,
+        formula: `Aire = ${area} m²  ·  4 carreaux par m²`,
+        type: 'numeric',
+        expectedValue: tiles,
+        hint: `Chaque m² prend 4 carreaux de 50×50 cm, donc ${area} × 4 = ${tiles} carreaux.`,
+        praise: `Bien joué ! ${tiles} carreaux pour couvrir les ${area} m². Maintenant, le même calcul avec des x :`
+      },
+      {
+        label: 'Exo d’école (avec des x)',
+        school: true,
+        question: `On ne connaît pas encore un bout du mur, on l’appelle x. La chambre mesure ${w} m de large sur (x + ${add}) m de long. Développe son aire : ${w}(x + ${add}) :`,
+        formula: `Aire = ${w}(x + ${add})`,
+        type: 'poly',
+        expectedPoly: { a: 0, b: w, c: w * add },
+        placeholder: `Ex : ${w}x + ${w * add}`,
+        hint: `Distribue le ${w} sur x (= ${w}x) puis sur +${add} (= +${w * add}).`,
+        praise: `Bravo ! ${w}(x + ${add}) = ${w}x + ${w * add} m². Tu fais de l’algèbre à partir de ta chambre !`
+      },
+      {
+        label: 'Bonus · Double distributivité',
+        school: true,
+        question: `Un cran au-dessus : si la chambre fait (x + ${d1}) m sur (x + ${d2}) m, développe et réduis son aire (x + ${d1})(x + ${d2}) :`,
+        formula: `Aire = (x + ${d1})(x + ${d2})`,
+        type: 'poly',
+        expectedPoly: { a: 1, b: d1 + d2, c: d1 * d2 },
+        placeholder: `Ex : x² + ${d1 + d2}x + ${d1 * d2}`,
+        hint: `4 produits : x² + ${d2}x + ${d1}x + ${d1 * d2}, puis regroupe les x (${d1 + d2}x).`,
+        praise: `Franchement propre ! (x + ${d1})(x + ${d2}) = x² + ${d1 + d2}x + ${d1 * d2}. Tu maîtrises la double distributivité !`
+      }
+    ];
+  });
 }
 
 // ============================================================================
@@ -1314,37 +1367,47 @@ export function mountInsulationHack(container) {
   container.querySelector('#iso-open').addEventListener('input', (e) => { openings = Number(e.target.value); update(); });
   update();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-iso-quiz]'), 'À toi de tester · Isolation des murs', [
-    {
-      label: 'Surface des 4 murs',
-      question: 'Une pièce a un périmètre de 20 m (tour des 4 murs) et une hauteur sous plafond de 3 m. Quelle est la surface brute des 4 murs (en m²) ?',
-      formula: 'Surface murs = Périmètre × Hauteur = 20 × 3',
-      type: 'numeric',
-      expectedValue: 60,
-      hint: 'Multiplie simplement le tour par la hauteur : 20 × 3 = 60 m².',
-      praise: 'Exact ! 60 m² de murs au total. Maintenant on enlève porte + fenêtres et on compte les plaques :'
-    },
-    {
-      label: 'Nombre de plaques',
-      question: 'On enlève 6 m² pour la porte et les fenêtres (il reste 54 m² à isoler). Chaque plaque couvre 3 m². Combien de plaques faut-il ?',
-      formula: '54 ÷ 3 = ?',
-      type: 'numeric',
-      expectedValue: 18,
-      hint: '54 ÷ 3 : 30 ÷ 3 = 10 et 24 ÷ 3 = 8, donc 10 + 8 = 18 plaques.',
-      praise: 'Bien joué ! 18 plaques (et on en prend 20 avec la marge). Maintenant version cours avec x :'
-    },
-    {
-      label: 'Version cours (avec x)',
-      school: true,
-      question: 'Si la hauteur vaut 3 m et le périmètre vaut (4x + 6) m, développe la surface des murs 3(4x + 6) :',
-      formula: 'Surface = 3(4x + 6)',
-      type: 'poly',
-      expectedPoly: { a: 0, b: 12, c: 18 },
-      placeholder: 'Ex : 12x + 18',
-      hint: 'Distribue le 3 sur 4x (= 12x) et sur +6 (= +18).',
-      praise: 'Impeccable ! 3(4x + 6) = 12x + 18 m². Tu as compris le geste.'
-    }
-  ]);
+  mountGuidedMiniQuiz(container.querySelector('[data-iso-quiz]'), 'Exos infinis · Isolation des murs', (rand) => {
+    const perim = rand ? rPick([18, 20, 22, 24]) : 20;
+    const ht = rand ? rPick([3, 3, 4]) : 3;
+    const gross = perim * ht;
+    const ded = rand ? rPick([6, 9]) : 6;
+    const net = gross - ded;
+    const panels = Math.ceil(net / 3);
+    const a = rand ? rPick([2, 4]) : 4;
+    const b = rand ? rPick([4, 6, 8]) : 6;
+    return [
+      {
+        label: 'Surface des 4 murs',
+        question: `Une pièce a un périmètre de ${perim} m (tour des 4 murs) et une hauteur sous plafond de ${ht} m. Quelle est la surface brute des 4 murs (en m²) ?`,
+        formula: `Surface murs = Périmètre × Hauteur = ${perim} × ${ht}`,
+        type: 'numeric',
+        expectedValue: gross,
+        hint: `Multiplie le tour par la hauteur : ${perim} × ${ht} = ${gross} m².`,
+        praise: `Exact ! ${gross} m² de murs au total. Maintenant on enlève porte + fenêtres et on compte les plaques :`
+      },
+      {
+        label: 'Nombre de plaques',
+        question: `On enlève ${ded} m² pour la porte et les fenêtres (il reste ${net} m² à isoler). Chaque plaque couvre 3 m². Combien de plaques faut-il ?`,
+        formula: `${net} ÷ 3 = ?`,
+        type: 'numeric',
+        expectedValue: panels,
+        hint: `Divise ${net} par 3 → ${panels} plaques.`,
+        praise: `Bien joué ! ${panels} plaques. Maintenant version cours avec x :`
+      },
+      {
+        label: 'Version cours (avec x)',
+        school: true,
+        question: `Si la hauteur vaut ${ht} m et le périmètre vaut (${a}x + ${b}) m, développe la surface des murs ${ht}(${a}x + ${b}) :`,
+        formula: `Surface = ${ht}(${a}x + ${b})`,
+        type: 'poly',
+        expectedPoly: { a: 0, b: ht * a, c: ht * b },
+        placeholder: `Ex : ${ht * a}x + ${ht * b}`,
+        hint: `Distribue ${ht} sur ${a}x (= ${ht * a}x) et sur +${b} (= +${ht * b}).`,
+        praise: `Impeccable ! ${ht}(${a}x + ${b}) = ${ht * a}x + ${ht * b} m².`
+      }
+    ];
+  });
 }
 
 // ============================================================================
@@ -1481,35 +1544,43 @@ export function mountEstateHack(container) {
   slider.addEventListener('input', (e) => { hectares = Number(e.target.value); update(); });
   update();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-estate-quiz]'), 'À toi de tester · Hectares & km²', [
-    {
-      label: 'Comprendre 10 ha',
-      question: 'Un jardin de château mesure 500 m de long sur 200 m de large. Combien de m² fait-il au total ?',
-      formula: 'Aire = 500 × 200',
-      type: 'numeric',
-      expectedValue: 100000,
-      hint: '5 × 2 = 10, puis rajoute les quatre zéros → 100 000 m² (soit exactement 10 hectares !).',
-      praise: 'Exact ! 100 000 m², ce qui fait exactement 10 hectares. Maintenant son périmètre :'
-    },
-    {
-      label: 'Clôturer le jardin',
-      question: 'Pour clôturer ce même jardin de 500 m sur 200 m, quelle longueur totale de clôture (en m) faut-il ?',
-      formula: 'Périmètre = 2 × (500 + 200)',
-      type: 'numeric',
-      expectedValue: 1400,
-      hint: '500 + 200 = 700 m pour deux côtés, donc 700 × 2 = 1 400 m (1,4 km).',
-      praise: 'Bien vu ! 1 400 m de clôture. Et le dernier repère clé à retenir :'
-    },
-    {
-      label: 'Le repère 1 km²',
-      school: true,
-      question: 'Un carré de 1 km sur 1 km (= 1 km²) contient combien d’hectares au total ?',
-      type: 'numeric',
-      expectedValue: 100,
-      hint: '1 km = 1 000 m, soit 10 morceaux de 100 m en largeur et 10 en longueur : 10 × 10 = 100 ha !',
-      praise: 'Parfait ! 1 km² = 100 hectares (= 1 000 000 m²). Ce repère sert toute la vie !'
-    }
-  ]);
+  mountGuidedMiniQuiz(container.querySelector('[data-estate-quiz]'), 'Exos infinis · Hectares & km²', (rand) => {
+    const gL = rand ? rPick([300, 400, 500, 600]) : 500;
+    const gl = rand ? rPick([100, 200, 250]) : 200;
+    const areaM2 = gL * gl;
+    const haVal = areaM2 / 10000;
+    const fence = 2 * (gL + gl);
+    const sqKm = rand ? rPick([1, 2, 3]) : 1;
+    return [
+      {
+        label: `Comprendre ${haVal} ha`,
+        question: `Un jardin de château mesure ${gL} m de long sur ${gl} m de large. Combien de m² fait-il au total ?`,
+        formula: `Aire = ${gL} × ${gl}`,
+        type: 'numeric',
+        expectedValue: areaM2,
+        hint: `Multiplie ${gL} × ${gl} = ${areaM2.toLocaleString('fr-FR')} m² (soit ${haVal} ha).`,
+        praise: `Exact ! ${areaM2.toLocaleString('fr-FR')} m² (= ${haVal} ha). Maintenant son périmètre :`
+      },
+      {
+        label: 'Clôturer le jardin',
+        question: `Pour clôturer ce même jardin de ${gL} m sur ${gl} m, quelle longueur totale de clôture (en m) faut-il ?`,
+        formula: `Périmètre = 2 × (${gL} + ${gl})`,
+        type: 'numeric',
+        expectedValue: fence,
+        hint: `${gL} + ${gl} = ${gL + gl} m, puis × 2 = ${fence} m.`,
+        praise: `Bien vu ! ${fence} m de clôture. Dernier repère clé :`
+      },
+      {
+        label: `Repère ${sqKm} km²`,
+        school: true,
+        question: `${sqKm} km² contient combien d’hectares au total ?`,
+        type: 'numeric',
+        expectedValue: sqKm * 100,
+        hint: `1 km² = 100 ha (car 1 000 m × 1 000 m = 100 carrés de 100 m × 100 m), donc ${sqKm} km² = ${sqKm * 100} ha !`,
+        praise: `Parfait ! ${sqKm} km² = ${sqKm * 100} hectares. Ce repère sert toute la vie !`
+      }
+    ];
+  });
 }
 
 // ============================================================================
@@ -1637,35 +1708,276 @@ export function mountJumpHack(container) {
   container.querySelector('#jmp-w').addEventListener('input', (e) => { width = Number(e.target.value); update(); });
   update();
 
-  mountGuidedMiniQuiz(container.querySelector('[data-jmp-quiz]'), 'À toi de tester · Bosse & Volume', [
+  mountGuidedMiniQuiz(container.querySelector('[data-jmp-quiz]'), 'Exos infinis · Bosse & Volume', (rand) => {
+    const [b, h, pct] = rand ? rPick([[2, 1, 50], [4, 2, 50], [4, 1, 25], [2, 2, 100]]) : [2, 1, 50];
+    const w = rand ? rPick([2, 3, 4]) : 3;
+    const vol = ((b * h) / 2) * w;
+    const k = rand ? rPick([2, 3, 4]) : 2;
+    const sub = rand ? rPick([1, 2, 3]) : 1;
+    return [
+      {
+        label: 'Pente en %',
+        question: `Une bosse monte de ${h} m de haut sur ${b} m de long au sol. Quelle est sa pente en % ?`,
+        formula: `Pente = (${h} ÷ ${b}) × 100`,
+        type: 'numeric',
+        expectedValue: pct,
+        hint: `${h} ÷ ${b} = ${h / b}, puis × 100 = ${pct} %.`,
+        praise: `Nickel ! Pente de ${pct} %. Maintenant le volume de terre pour la shaper :`
+      },
+      {
+        label: 'Volume de terre',
+        question: `Cette bosse (base ${b} m, hauteur ${h} m) fait ${w} m de large. Quel volume de terre (en m³) faut-il ?`,
+        formula: `V = [(${b} × ${h}) ÷ 2] × ${w}`,
+        type: 'numeric',
+        expectedValue: vol,
+        hint: `Aire du triangle = (${b} × ${h}) ÷ 2 = ${(b * h) / 2} m². Puis × ${w} m de large = ${vol} m³.`,
+        praise: `Top ! ${vol} m³ de terre (≈ ${vol * 10} brouettes). Dernier mini-défi avec x :`
+      },
+      {
+        label: 'Version cours (avec x)',
+        school: true,
+        question: `Développe et réduis ${k}(x − ${sub}) :`,
+        formula: `${k}(x − ${sub})`,
+        type: 'poly',
+        expectedPoly: { a: 0, b: k, c: -k * sub },
+        placeholder: `Ex : ${k}x - ${k * sub}`,
+        hint: `Distribue ${k} sur x (= ${k}x) et sur −${sub} (= −${k * sub}).`,
+        praise: `Parfait ! ${k}(x − ${sub}) = ${k}x − ${k * sub}. Tu gères les signes négatifs !`
+      }
+    ];
+  });
+}
+
+// ============================================================================
+// CAS CONCRET #9: ÉQUATIONS — POURQUOI + DEVIENT − ET 3x DEVIENT ÷ 3 ?
+// (L'histoire des boîtes de gâteaux pour une fête !)
+// ============================================================================
+export function mountEquationCakeHack(container) {
+  const scenes = [
     {
-      label: 'Pente en %',
-      question: 'Une petite bosse monte de 1 m de haut sur 2 m de long au sol. Quelle est sa pente en % ?',
-      formula: 'Pente = (Hauteur ÷ Base) × 100 = (1 ÷ 2) × 100',
-      type: 'numeric',
-      expectedValue: 50,
-      hint: '1 ÷ 2 = 0,5, et 0,5 × 100 = 50 % (environ 26,6°).',
-      praise: 'Nickel ! Pente de 50 %. Maintenant le volume de terre pour la construire :'
+      title: '3x + 4 = 28 (les boîtes de gâteaux)',
+      aL: 3, cL: 4, aR: 0, cR: 28,
+      story: 'Tu prépares une fête : tu poses 3 boîtes identiques de gâteaux (chaque boîte contient x gâteaux) + 4 gâteaux en vrac sur la table. En tout tu comptes 28 gâteaux. Combien y a-t-il de gâteaux dans UNE boîte ?'
     },
     {
-      label: 'Volume de terre',
-      question: 'Cette bosse (base 2 m, hauteur 1 m) fait 3 m de large. Quel volume de terre (en m³) faut-il ?',
-      formula: 'V = [(Base × Hauteur) ÷ 2] × Largeur',
-      type: 'numeric',
-      expectedValue: 3,
-      hint: 'Aire du triangle = (2 × 1) ÷ 2 = 1 m². Puis × 3 m de large = 3 m³ (≈ 30 brouettes !).',
-      praise: 'Top ! 3 m³ de terre. Dernier mini-défi version cours avec x :'
+      title: '5x + 2 = 2x + 14 (deux tables égales)',
+      aL: 5, cL: 2, aR: 2, cR: 14,
+      story: 'Deux tables ont exactement le même nombre de gâteaux : à gauche 5 boîtes + 2 gâteaux ; à droite 2 boîtes + 14 gâteaux. Enlève autant de boîtes et de gâteaux des deux côtés pour trouver ce qu’il y a dans 1 boîte !'
     },
     {
-      label: 'Version cours (avec x)',
-      school: true,
-      question: 'Si la base vaut 4 m, la hauteur vaut (x − 1) m et la largeur 1 m, l’aire du triangle vaut 2(x − 1). Développe 2(x − 1) :',
-      formula: '2(x − 1)',
-      type: 'poly',
-      expectedPoly: { a: 0, b: 2, c: -2 },
-      placeholder: 'Ex : 2x - 2',
-      hint: 'Distribue 2 sur x (= 2x) et sur −1 (= −2).',
-      praise: 'Parfait ! 2(x − 1) = 2x − 2. Tu gères les signes négatifs sans trembler !'
+      title: '4x + 6 = 26 (partage en 4)',
+      aL: 4, cL: 6, aR: 0, cR: 26,
+      story: '4 boîtes identiques + 6 gâteaux = 26 gâteaux au total. Retire d’abord les 6 gâteaux en vrac, puis partage le reste entre les 4 boîtes !'
     }
-  ]);
+  ];
+
+  let sceneIdx = 0;
+  let cur = { ...scenes[0] };
+  let logSteps = [];
+
+  container.innerHTML = `
+    <div class="hack-sim-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+        <span class="hack-tag">Cas concret · Comprendre les Équations</span>
+        <span class="mono muted" style="font-size:11.5px">+ ↔ −  ·  3x ↔ ÷ 3</span>
+      </div>
+      <h3 class="hack-title">Équations : pourquoi passer de l’autre côté transforme + en − et 3x en ÷ 3 ?</h3>
+
+      <div class="story-intro">
+        <p>En cours, on entend souvent « quand on passe un nombre de l’autre côté du <span class="mono">=</span>, le <span class="mono">+</span> devient <span class="mono">−</span> et le <span class="mono">3x</span> devient <span class="mono">÷ 3</span> ». Ça a l’air magique, mais en vrai c’est <strong>100 % logique</strong> !</p>
+        <p>Imagine des <strong>boîtes fermées de gâteaux</strong> (chacune contient <strong class="mono">x</strong> gâteaux) posées sur une table. Si tu as <strong>3 boîtes + 4 gâteaux = 28 gâteaux</strong> (<span class="mono">3x + 4 = 28</span>) : pour trouver ce qu’il y a dans une boîte, tu <strong>enlèves d’abord les 4 gâteaux en vrac des deux côtés</strong> (<span class="mono">28 − 4 = 24</span>), puis tu <strong>partages les 24 gâteaux entre les 3 boîtes</strong> (<span class="mono">24 ÷ 3 = 8</span> gâteaux par boîte) !</p>
+      </div>
+
+      <div class="preset-row" data-eqc-tabs>
+        ${scenes.map((s, i) => `<button class="preset-pill ${i === 0 ? 'active' : ''}" data-eqc="${i}">${s.title.split('(')[0].trim()}</button>`).join('')}
+      </div>
+
+      <p class="muted" style="margin:0; font-size:13px" data-eqc-story></p>
+
+      <div data-eqc-svg></div>
+      <div class="balance-actions" data-eqc-actions></div>
+      <div data-eqc-log></div>
+
+      <div class="recap-table-wrap">
+        <div class="recap-table-title">Pourquoi l’opération s’inverse en traversant le « = »</div>
+        <table class="recap-table">
+          <thead><tr><th>Au départ</th><th>Ce qu’on fait des deux côtés</th><th>Ce que ça donne</th></tr></thead>
+          <tbody>
+            <tr><td>x + 4 = 12</td><td>On enlève 4 gâteaux</td><td class="mono">x = 12 − 4 = 8</td></tr>
+            <tr><td>x − 5 = 10</td><td>On remet 5 gâteaux</td><td class="mono">x = 10 + 5 = 15</td></tr>
+            <tr><td>5x = 2x + 12</td><td>On enlève 2 boîtes (2x)</td><td class="mono">5x − 2x = 12</td></tr>
+            <tr><td>3x = 24</td><td>On partage en 3 boîtes (÷ 3)</td><td class="mono">x = 24 / 3 = 8</td></tr>
+            <tr><td>x / 4 = 6</td><td>On réunit 4 quarts (× 4)</td><td class="mono">x = 6 × 4 = 24</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div data-eqc-quiz></div>
+    </div>
+  `;
+
+  const storyEl = container.querySelector('[data-eqc-story]');
+  const svgHost = container.querySelector('[data-eqc-svg]');
+  const actionsEl = container.querySelector('[data-eqc-actions]');
+  const logEl = container.querySelector('[data-eqc-log]');
+  const tabBtns = container.querySelectorAll('[data-eqc]');
+
+  function drawSideBoxes(a, c, xStart, boxColor) {
+    let out = '';
+    // Draw up to 5 boxes representing "x"
+    for (let i = 0; i < Math.min(a, 6); i++) {
+      const bx = xStart + (i % 3) * 34;
+      const by = 22 + Math.floor(i / 3) * 28;
+      out += `<rect x="${bx}" y="${by}" width="28" height="22" rx="5" fill="${boxColor}" fill-opacity="0.22" stroke="${boxColor}" stroke-width="1.6"/>`;
+      out += `<text x="${bx + 14}" y="${by + 15}" text-anchor="middle" fill="#F4F4F6" font-size="11" font-family="JetBrains Mono" font-weight="700">x</text>`;
+    }
+    if (c > 0) {
+      const cy = a > 3 ? 84 : a > 0 ? 58 : 44;
+      out += `<rect x="${xStart}" y="${cy}" width="96" height="22" rx="6" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-width="1.3"/>`;
+      out += `<text x="${xStart + 48}" y="${cy + 15}" text-anchor="middle" fill="#FCD34D" font-size="11" font-family="JetBrains Mono" font-weight="700">+ ${c} gâteau${c > 1 ? 'x' : ''}</text>`;
+    }
+    return out;
+  }
+
+  function fmtSide(a, c) {
+    const parts = [];
+    if (a > 0) parts.push(a === 1 ? 'x' : `${a}x`);
+    if (c > 0) parts.push(parts.length ? `+ ${c}` : `${c}`);
+    return parts.length ? parts.join(' ') : '0';
+  }
+
+  function update() {
+    const solved = cur.aL === 1 && cur.cL === 0 && cur.aR === 0;
+    tabBtns.forEach((b, i) => b.classList.toggle('active', i === sceneIdx));
+    storyEl.textContent = scenes[sceneIdx].story;
+
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 142" aria-label="Deux tables de boîtes de gâteaux pour résoudre l'équation">
+        <!-- Left table -->
+        <rect x="14" y="12" width="122" height="104" rx="10" fill="#131722" stroke="#3B82F6" stroke-width="1.5"/>
+        ${drawSideBoxes(cur.aL, cur.cL, 26, '#60A5FA')}
+        <text x="75" y="132" text-anchor="middle" fill="#93C5FD" font-size="12.5" font-family="JetBrains Mono" font-weight="700">${fmtSide(cur.aL, cur.cL)}</text>
+
+        <!-- Equals circle -->
+        <circle cx="160" cy="64" r="14" fill="${solved ? '#22C55E' : '#3B82F6'}"/>
+        <text x="160" y="70" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800">=</text>
+
+        <!-- Right table -->
+        <rect x="184" y="12" width="122" height="104" rx="10" fill="#131722" stroke="#38BDF8" stroke-width="1.5"/>
+        ${drawSideBoxes(cur.aR, cur.cR, 196, '#38BDF8')}
+        <text x="245" y="132" text-anchor="middle" fill="#7DD3FC" font-size="12.5" font-family="JetBrains Mono" font-weight="700">${fmtSide(cur.aR, cur.cR)}</text>
+      </svg>
+    `;
+
+    const acts = [];
+    if (!solved) {
+      if (cur.aR > 0) {
+        acts.push({
+          label: `1 · Enlever ${cur.aR} boîte${cur.aR > 1 ? 's' : ''} des 2 côtés (−${cur.aR}x)`,
+          run: () => {
+            const rem = cur.aR;
+            cur.aL -= rem; cur.aR -= rem;
+            logSteps.push(`On retire ${rem}x des 2 tables → ${fmtSide(cur.aL, cur.cL)} = ${fmtSide(cur.aR, cur.cR)}`);
+          }
+        });
+      }
+      if (cur.cL > 0) {
+        acts.push({
+          label: `Enlever ${cur.cL} gâteaux en vrac des 2 côtés (−${cur.cL})`,
+          run: () => {
+            const rem = cur.cL;
+            cur.cL -= rem; cur.cR -= rem;
+            logSteps.push(`On enlève ${rem} des 2 côtés (le +${rem} devient −${rem}) → ${fmtSide(cur.aL, cur.cL)} = ${fmtSide(cur.aR, cur.cR)}`);
+          }
+        });
+      }
+      if (cur.aL > 1 && cur.cL === 0 && cur.aR === 0) {
+        acts.push({
+          label: `Partager en ${cur.aL} boîtes égales (÷ ${cur.aL})`,
+          run: () => {
+            const div = cur.aL;
+            cur.aL = 1; cur.cR = cur.cR / div;
+            logSteps.push(`On partage ${cur.cR * div} entre ${div} boîtes (/${div}) → x = ${cur.cR} gâteaux par boîte !`);
+          }
+        });
+      }
+    }
+
+    if (solved) {
+      actionsEl.innerHTML = `<div class="solved-banner" style="width:100%"><strong>1 boîte = ${cur.cR} gâteaux !</strong> Tu as isolé <span class="mono">x = ${cur.cR}</span>.</div>`;
+    } else {
+      actionsEl.innerHTML = acts.map((a, i) => `<button type="button" class="btn-secondary" data-eqc-act="${i}">${a.label}</button>`).join('');
+      actionsEl.querySelectorAll('[data-eqc-act]').forEach((btn) => {
+        btn.addEventListener('click', () => { acts[Number(btn.dataset.eqcAct)].run(); update(); });
+      });
+    }
+
+    logEl.innerHTML = logSteps.length
+      ? `<div class="balance-history">${logSteps.map((l) => `<div class="mono hist-line">↳ ${l}</div>`).join('')}</div>`
+      : '';
+  }
+
+  tabBtns.forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      sceneIdx = i;
+      cur = { ...scenes[i] };
+      logSteps = [];
+      update();
+    });
+  });
+
+  update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-eqc-quiz]'), 'Exos infinis · Équations', (rand) => {
+    // Step 1: ax + b = c (cake boxes)
+    const a1 = rand ? rPick([2, 3, 4, 5]) : 3;
+    const x1 = rand ? rInt(3, 9) : 8;
+    const b1 = rand ? rInt(2, 8) : 4;
+    const c1 = a1 * x1 + b1;
+
+    // Step 2: ax - b = c (with minus sign -> becomes +)
+    const a2 = rand ? rPick([2, 3, 4, 5]) : 4;
+    const x2 = rand ? rInt(3, 9) : 6;
+    const b2 = rand ? rInt(2, 7) : 5;
+    const c2 = a2 * x2 - b2;
+
+    // Step 3: ax + b = cx + d (x on both sides)
+    const c3 = rand ? rPick([2, 3]) : 2;
+    const diff3 = rand ? rPick([2, 3, 4]) : 3;
+    const a3 = c3 + diff3;
+    const x3 = rand ? rInt(2, 8) : 4;
+    const b3 = rand ? rInt(2, 6) : 2;
+    const d3 = diff3 * x3 + b3;
+
+    return [
+      {
+        label: 'Boîtes de gâteaux (+ → − puis ÷)',
+        question: `${a1} boîtes identiques + ${b1} gâteaux en vrac font ${c1} gâteaux au total. Combien y a-t-il de gâteaux dans 1 boîte (x) ?`,
+        formula: `${a1}x + ${b1} = ${c1}`,
+        type: 'numeric',
+        expectedValue: x1,
+        hint: `1) Enlève ${b1} des deux côtés : ${a1}x = ${c1} − ${b1} = ${c1 - b1}.  2) Partage en ${a1} : x = ${c1 - b1} ÷ ${a1} = ${x1}.`,
+        praise: `Nickel ! +${b1} est devenu −${b1}, puis ×${a1} est devenu ÷${a1} → x = ${x1}. Maintenant avec un « − » :`
+      },
+      {
+        label: 'Avec un signe moins (− → + puis ÷)',
+        question: `On retire ${b2} gâteaux de ${a2} boîtes pleines, il en reste ${c2}. Combien contient 1 boîte (trouve x) ?`,
+        formula: `${a2}x − ${b2} = ${c2}`,
+        type: 'numeric',
+        expectedValue: x2,
+        hint: `1) Remets les ${b2} gâteaux des deux côtés (−${b2} devient +${b2}) : ${a2}x = ${c2 + b2}.  2) Divise par ${a2} → x = ${x2}.`,
+        praise: `Bien joué ! Tu vois : un « − » devient « + » de l’autre côté. Dernier cran, x des deux côtés :`
+      },
+      {
+        label: 'Des boîtes x des deux côtés',
+        school: true,
+        question: `À gauche : ${a3} boîtes + ${b3} gâteaux. À droite : ${c3} boîtes + ${d3} gâteaux. Trouve x :`,
+        formula: `${a3}x + ${b3} = ${c3}x + ${d3}`,
+        type: 'numeric',
+        expectedValue: x3,
+        hint: `1) Retire ${c3}x des deux côtés → ${diff3}x + ${b3} = ${d3}.  2) Retire ${b3} → ${diff3}x = ${d3 - b3}.  3) Divise par ${diff3} → x = ${x3}.`,
+        praise: `Solide ! x = ${x3}. Tu as résolu une vraie équation complète de 4e/3e !`
+      }
+    ];
+  });
 }
