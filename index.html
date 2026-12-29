@@ -28,6 +28,9 @@
         </button>
 
         <div class="topbar-stats">
+          <button class="pill-stat pill-tools" id="btn-top-tools" title="Calculette, Notes &amp; Dessin">
+            ✎ Outils
+          </button>
           <button class="pill-stat" id="btn-top-signs" title="Règles des signes & x²">
             <span class="mono">±</span> Règles
           </button>
@@ -38,10 +41,13 @@
       </div>
     </header>
 
-    <!-- Main Dynamic Content -->
-    <main class="main-content" id="main-content" aria-live="polite">
-      <!-- Rendered by app.js -->
-    </main>
+    <!-- Main Dynamic Content + Side Tools Mount -->
+    <div class="workspace-row" id="workspace-row">
+      <main class="main-content" id="main-content" aria-live="polite">
+        <!-- Rendered by app.js -->
+      </main>
+      <div id="tools-root"></div>
+    </div>
 
     <!-- Bottom Mobile Navigation (4 focused tabs) -->
     <nav class="bottom-nav" id="bottom-nav" aria-label="Navigation principale">

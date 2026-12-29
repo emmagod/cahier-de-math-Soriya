@@ -511,7 +511,7 @@ function genFractions() {
       `${n1}/${d1} = ${n1 * mult}/${d2}.`,
       `${n1 * mult}/${d2} + ${n2}/${d2} = ${sumNum}/${d2} = ${ansStr}.`
     ],
-    solutionText: `${n1}/${d1} + ${n2}/${d2} = ${ansStr}`
+    solutionText: `${n1}/${d1} + ${n2}/${d2} = ${n1 * mult}/${d2} + ${n2}/${d2} = ${sumNum}/${d2}${g > 1 ? ` = ${ansStr}` : ''}`
   };
 }
 

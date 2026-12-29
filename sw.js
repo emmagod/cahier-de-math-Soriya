@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maths-4e3e-v13';
+const CACHE_NAME = 'maths-4e3e-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/extras.js',
   './js/labs.js',
   './js/keyboard.js',
+  './js/tools.js',
   './js/ui.js'
 ];
 

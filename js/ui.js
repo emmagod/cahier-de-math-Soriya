@@ -955,11 +955,15 @@ export function renderExerciseView(container, session, state, actions) {
             <button class="btn-ghost" id="btn-hint">
               Indice (${hintLevel}/${ex.hints.length})
             </button>
-            ${ex.visualModel ? `
-              <button class="btn-ghost" id="btn-toggle-visual" style="color:var(--accent-light)">
-                ${showInlineVisual ? 'Masquer le tableau' : '⊞ Tableau de calcul'}
-              </button>
-            ` : ''}
+            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap">
+              ${ex.visualModel ? `
+                <button class="btn-ghost" id="btn-toggle-visual" style="color:var(--accent-light)">
+                  ${showInlineVisual ? 'Masquer tableau' : '⊞ Tableau'}
+                </button>
+              ` : ''}
+              <button class="btn-ghost" id="btn-ex-calc" style="color:var(--cyan)">Calc</button>
+              <button class="btn-ghost" id="btn-ex-notes" style="color:#4ADE80">✎ Brouillon</button>
+            </div>
           </div>
           ${hintLevel > 0 ? `
             <div class="hint-box">
@@ -995,6 +999,14 @@ export function renderExerciseView(container, session, state, actions) {
     const visBtn = container.querySelector('#btn-toggle-visual');
     if (visBtn) {
       visBtn.addEventListener('click', () => { showInlineVisual = !showInlineVisual; render(); });
+    }
+    const calcBtn = container.querySelector('#btn-ex-calc');
+    if (calcBtn && actions.openTools) {
+      calcBtn.addEventListener('click', () => actions.openTools('calc'));
+    }
+    const notesBtn = container.querySelector('#btn-ex-notes');
+    if (notesBtn && actions.openTools) {
+      notesBtn.addEventListener('click', () => actions.openTools('notes'));
     }
     const nextBtn = container.querySelector('#btn-next-ex');
     if (nextBtn) {

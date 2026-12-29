@@ -1,6 +1,7 @@
 // Main App Controller & Router — MATHS · 4e → Cap Brevet
 import { loadState, saveState, resetState, recordExerciseSolved } from './storage.js';
 import { generateExercise, generateSeries } from './curriculum.js';
+import { mountToolsPanel } from './tools.js';
 import {
   renderHomeView,
   renderChapterDetailView,
@@ -25,6 +26,7 @@ const mainEl = document.getElementById('main-content');
 const navButtons = document.querySelectorAll('.nav-item');
 const modalBackdrop = document.getElementById('modal-backdrop');
 const modalSheet = document.getElementById('modal-sheet');
+const toolsPanel = mountToolsPanel(document.getElementById('tools-root'));
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -153,6 +155,10 @@ const actions = {
     openModal(renderSignMemoModal());
   },
 
+  openTools(tab) {
+    toolsPanel.toggle(tab);
+  },
+
   openInfoModal() {
     openModal(renderInfoModal(state), (sheet) => {
       const resetBtn = sheet.querySelector('#btn-reset-progress');
@@ -204,6 +210,7 @@ function renderCurrentView() {
 }
 
 document.getElementById('btn-brand').addEventListener('click', () => actions.navigate('home'));
+document.getElementById('btn-top-tools').addEventListener('click', () => actions.openTools());
 document.getElementById('btn-top-signs').addEventListener('click', () => actions.openSignMemo());
 document.getElementById('btn-top-info').addEventListener('click', () => actions.openInfoModal());
 

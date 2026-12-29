@@ -154,10 +154,11 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
+  padding: 6px 10px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   background: var(--bg-card);
   border: 1px solid var(--border);
   color: var(--text-dim);
@@ -167,6 +168,18 @@ button {
 .pill-stat:hover, .pill-stat:active {
   border-color: var(--border-strong);
   color: var(--text);
+}
+
+.pill-tools {
+  border-color: rgba(59, 130, 246, 0.42);
+  background: var(--accent-soft);
+  color: var(--accent-light);
+}
+
+.workspace-row {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Main Content */
@@ -2094,4 +2107,233 @@ button {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-light);
+}
+
+/* ==========================================================================
+   TOOLS PANEL (Calculator + Keyboard Notes + Drawing Pad)
+   Responsive: Bottom/Floating Drawer on phones, True Side Panel on iPad/Desktop
+   ========================================================================== */
+.tools-panel {
+  position: fixed;
+  right: 12px;
+  left: 12px;
+  bottom: 72px;
+  z-index: 40;
+  max-width: 576px;
+  margin: 0 auto;
+  background: rgba(18, 20, 26, 0.98);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* On iPad landscape / Desktop (>= 920px): widen shell when tools open and dock side-by-side! */
+@media (min-width: 920px) {
+  body.tools-open .app-shell {
+    max-width: 960px;
+  }
+  body.tools-open .workspace-row {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  body.tools-open .main-content {
+    flex: 1;
+    min-width: 0;
+  }
+  body.tools-open .tools-panel {
+    position: sticky;
+    top: 68px;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 332px;
+    margin: 16px 16px 16px 0;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.tools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tools-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  flex: 1;
+  background: #0D0F14;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.t-tab {
+  padding: 6px 4px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.t-tab.active {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.tools-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Calculator */
+.calc-screen {
+  background: #0B0D12;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 9px 12px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.calc-hist {
+  min-height: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ch-line {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.calc-expr {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  min-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calc-val {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.c-btn {
+  min-height: 40px;
+  border-radius: 10px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  transition: transform 0.08s, background 0.12s;
+}
+
+.c-btn:active { transform: scale(0.95); background: #2B3140; }
+.c-btn.c-fn { background: #1B1E28; color: var(--text-dim); font-size: 14px; }
+.c-btn.c-sci { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); color: var(--cyan); font-size: 14.5px; }
+.c-btn.c-op { background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.35); color: var(--accent-light); font-size: 18px; }
+.c-btn.c-zero { grid-column: span 2; }
+.c-btn.c-eq { background: var(--green); color: #07140A; border: none; font-size: 19px; font-weight: 800; }
+
+/* Keyboard Notes Scratchpad */
+.notes-bar, .draw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scratch-textarea {
+  width: 100%;
+  height: 220px;
+  resize: vertical;
+  background: #0B0D12;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.65;
+  outline: none;
+  background-image: linear-gradient(transparent 95%, rgba(255, 255, 255, 0.04) 95%);
+  background-size: 100% 24px;
+}
+
+.scratch-textarea:focus {
+  border-color: var(--accent);
+}
+
+/* Drawing Whiteboard */
+.draw-colors {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.d-col {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.d-col.active {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.draw-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.active-eraser {
+  border-color: var(--amber) !important;
+  color: var(--amber) !important;
+}
+
+.canvas-wrap {
+  width: 100%;
+  height: 220px;
+  background: #0C0E13;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.scratch-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
 }
