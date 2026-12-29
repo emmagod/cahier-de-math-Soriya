@@ -8,7 +8,10 @@ import {
   mountRoofHack,
   mountClimbingHack,
   mountBuildingHack,
-  mountRoomHack
+  mountRoomHack,
+  mountInsulationHack,
+  mountEstateHack,
+  mountJumpHack
 } from './extras.js';
 import { LAB_LIST, renderLab, renderExerciseDiagram } from './labs.js';
 import {
@@ -267,6 +270,9 @@ export function renderFichesView(container, activeFicheId, actions) {
       <div id="sim-climbing-slot"></div>
       <div id="sim-building-slot"></div>
       <div id="sim-room-slot"></div>
+      <div id="sim-insulation-slot"></div>
+      <div id="sim-estate-slot"></div>
+      <div id="sim-jump-slot"></div>
 
       <div class="section-head" style="margin-top:6px">
         <h3 class="section-title" style="font-size:16px">Autres classiques &amp; astuces qui bluffent</h3>
@@ -295,6 +301,9 @@ export function renderFichesView(container, activeFicheId, actions) {
     mountClimbingHack(container.querySelector('#sim-climbing-slot'));
     mountBuildingHack(container.querySelector('#sim-building-slot'));
     mountRoomHack(container.querySelector('#sim-room-slot'));
+    mountInsulationHack(container.querySelector('#sim-insulation-slot'));
+    mountEstateHack(container.querySelector('#sim-estate-slot'));
+    mountJumpHack(container.querySelector('#sim-jump-slot'));
     container.querySelectorAll('[data-fiche-tab]').forEach((btn) => {
       btn.addEventListener('click', () => actions.openFiche(btn.dataset.ficheTab));
     });

@@ -838,3 +838,387 @@ export function mountRoomHack(container) {
   update();
   drawWeirdRoom();
 }
+
+// ============================================================================
+// CAS CONCRET #6: ISOLER LES 4 MURS D'UNE GRANDE CHAMBRE (PLAQUES + VOLUME)
+// ============================================================================
+export function mountInsulationHack(container) {
+  let L = 6.0;
+  let l = 5.0;
+  let h = 3.2;
+  let openings = 6.0; // porte + fenêtres en m²
+  const panelArea = 3.0; // plaque standard 2,5 m × 1,2 m = 3 m²
+
+  container.innerHTML = `
+    <div class="hack-sim-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+        <span class="hack-tag">Cas concret #6 · Surface des murs &amp; Volume</span>
+        <span class="mono muted" style="font-size:11.5px">1 plaque = 2,5m × 1,2m = 3 m²</span>
+      </div>
+      <h3 class="hack-title">Isoler les murs d’une grande chambre : combien de plaques acheter ?</h3>
+
+      <div data-iso-svg></div>
+
+      <div class="room-metrics" data-iso-metrics></div>
+
+      <div class="slider-group">
+        <label><span>Longueur de la pièce (L)</span><strong class="mono" data-iso-len></strong></label>
+        <input type="range" id="iso-L" min="3" max="10" step="0.5" value="${L}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Largeur de la pièce (l)</span><strong class="mono" data-iso-wid></strong></label>
+        <input type="range" id="iso-l" min="3" max="8" step="0.5" value="${l}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Hauteur sous plafond (h)</span><strong class="mono txt-amber" data-iso-hei></strong></label>
+        <input type="range" id="iso-h" min="2.2" max="4.5" step="0.1" value="${h}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Porte + fenêtres à déduire</span><strong class="mono txt-cyan" data-iso-open></strong></label>
+        <input type="range" id="iso-open" min="2" max="14" step="0.5" value="${openings}" />
+      </div>
+
+      <div class="case-explain" data-iso-explain></div>
+    </div>
+  `;
+
+  const svgHost = container.querySelector('[data-iso-svg]');
+  const metricsEl = container.querySelector('[data-iso-metrics]');
+  const explainEl = container.querySelector('[data-iso-explain]');
+  const lenOut = container.querySelector('[data-iso-len]');
+  const widOut = container.querySelector('[data-iso-wid]');
+  const heiOut = container.querySelector('[data-iso-hei]');
+  const openOut = container.querySelector('[data-iso-open]');
+
+  function update() {
+    const perim = 2 * (L + l);
+    const grossWalls = perim * h;
+    const netWalls = Math.max(0, grossWalls - openings);
+    const exactPanels = Math.ceil(netWalls / panelArea);
+    const panelsMargin = Math.ceil(exactPanels * 1.1);
+    const vol = L * l * h;
+
+    lenOut.textContent = `${L.toFixed(1)} m`;
+    widOut.textContent = `${l.toFixed(1)} m`;
+    heiOut.textContent = `${h.toFixed(1)} m`;
+    openOut.textContent = `− ${openings.toFixed(1)} m²`;
+
+    // Unfolded 4-walls visual strip (Perimeter x Height) showing the 4 walls side by side!
+    const totalW = 248;
+    const stripH = Math.min(82, Math.max(46, h * 18));
+    const yTop = 104 - stripH;
+    const xStart = 22;
+    const wL = (L / perim) * totalW;
+    const wl = (l / perim) * totalW;
+    const x1 = xStart + wL;
+    const x2 = x1 + wl;
+    const x3 = x2 + wL;
+
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 132" aria-label="Les 4 murs dépliés à plat pour calculer l'isolation">
+        <text x="160" y="16" text-anchor="middle" fill="#949BA8" font-size="9.5" font-family="Inter" font-weight="600">4 murs dépliés à plat = Périmètre × Hauteur</text>
+        <!-- 4 unfolded walls -->
+        <rect x="${xStart}" y="${yTop}" width="${wL.toFixed(1)}" height="${stripH.toFixed(1)}" fill="#3B82F6" fill-opacity="0.22" stroke="#60A5FA" stroke-width="1.5"/>
+        <rect x="${x1.toFixed(1)}" y="${yTop}" width="${wl.toFixed(1)}" height="${stripH.toFixed(1)}" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-width="1.5"/>
+        <rect x="${x2.toFixed(1)}" y="${yTop}" width="${wL.toFixed(1)}" height="${stripH.toFixed(1)}" fill="#3B82F6" fill-opacity="0.22" stroke="#60A5FA" stroke-width="1.5"/>
+        <rect x="${x3.toFixed(1)}" y="${yTop}" width="${wl.toFixed(1)}" height="${stripH.toFixed(1)}" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-width="1.5"/>
+        <!-- Door & Window cutouts -->
+        <rect x="${(xStart + wL * 0.25).toFixed(1)}" y="${(yTop + stripH * 0.24).toFixed(1)}" width="${Math.max(14, wL * 0.26).toFixed(1)}" height="${(stripH * 0.5).toFixed(1)}" fill="#0B0C0F" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <rect x="${(x2 + wL * 0.42).toFixed(1)}" y="${(yTop + stripH * 0.26).toFixed(1)}" width="${Math.max(14, wL * 0.22).toFixed(1)}" height="${(stripH * 0.74).toFixed(1)}" fill="#0B0C0F" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <!-- Labels inside walls -->
+        <text x="${(xStart + wL / 2).toFixed(1)}" y="${(yTop + stripH + 14).toFixed(1)}" text-anchor="middle" fill="#93C5FD" font-size="9.5" font-family="JetBrains Mono">${L.toFixed(1)}m</text>
+        <text x="${(x1 + wl / 2).toFixed(1)}" y="${(yTop + stripH + 14).toFixed(1)}" text-anchor="middle" fill="#7DD3FC" font-size="9.5" font-family="JetBrains Mono">${l.toFixed(1)}m</text>
+        <text x="${(x2 + wL / 2).toFixed(1)}" y="${(yTop + stripH + 14).toFixed(1)}" text-anchor="middle" fill="#93C5FD" font-size="9.5" font-family="JetBrains Mono">${L.toFixed(1)}m</text>
+        <text x="${(x3 + wl / 2).toFixed(1)}" y="${(yTop + stripH + 14).toFixed(1)}" text-anchor="middle" fill="#7DD3FC" font-size="9.5" font-family="JetBrains Mono">${l.toFixed(1)}m</text>
+        <!-- Height label -->
+        <text x="276" y="${(yTop + stripH / 2 + 3).toFixed(1)}" text-anchor="start" fill="#FCD34D" font-size="9.5" font-family="JetBrains Mono" font-weight="700">${h.toFixed(1)}m</text>
+      </svg>
+    `;
+
+    metricsEl.innerHTML = `
+      <div class="rm-tile">
+        <span class="rm-lbl">4 murs bruts</span>
+        <span class="mono rm-val txt-accent">${grossWalls.toFixed(1)} m²</span>
+        <span class="rm-sub">Périm. ${perim.toFixed(1)} m × ${h.toFixed(1)} m</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Surface nette à isoler</span>
+        <span class="mono rm-val">${netWalls.toFixed(1)} m²</span>
+        <span class="rm-sub">Après − ${openings.toFixed(1)} m² ouvertures</span>
+      </div>
+      <div class="rm-tile" style="border-color:rgba(34,197,94,0.4)">
+        <span class="rm-lbl">Plaques de 3 m²</span>
+        <span class="mono rm-val txt-green">${exactPanels} plaques</span>
+        <span class="rm-sub">${panelsMargin} avec +10 % coupes</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Volume à chauffer</span>
+        <span class="mono rm-val txt-cyan">${vol.toFixed(0)} m³</span>
+        <span class="rm-sub">L × l × h (air de la pièce)</span>
+      </div>
+    `;
+
+    explainEl.innerHTML = `
+      <div><strong>1 · Le réflexe des 4 murs :</strong> plutôt que calculer chaque mur un par un, déplie-les à plat ! Ça donne un seul rectangle : <span class="mono">Périmètre × Hauteur = ${perim.toFixed(1)} × ${h.toFixed(1)} = <strong>${grossWalls.toFixed(1)} m²</strong></span>.</div>
+      <div><strong>2 · On retire les ouvertures :</strong> on ne met pas d’isolant sur la porte ni sur les fenêtres → <span class="mono">${grossWalls.toFixed(1)} − ${openings.toFixed(1)} = <strong>${netWalls.toFixed(1)} m²</strong></span>.</div>
+      <div><strong>3 · Nombre de plaques :</strong> une plaque standard (laine de bois / Placo) mesure <span class="mono">2,5 m × 1,2 m = 3 m²</span> → <span class="mono">${netWalls.toFixed(1)} ÷ 3 = <strong>${exactPanels} plaques</strong></span> (et <strong class="txt-green">${panelsMargin} plaques</strong> avec +10 % pour les découpes).</div>
+    `;
+  }
+
+  container.querySelector('#iso-L').addEventListener('input', (e) => { L = Number(e.target.value); update(); });
+  container.querySelector('#iso-l').addEventListener('input', (e) => { l = Number(e.target.value); update(); });
+  container.querySelector('#iso-h').addEventListener('input', (e) => { h = Number(e.target.value); update(); });
+  container.querySelector('#iso-open').addEventListener('input', (e) => { openings = Number(e.target.value); update(); });
+  update();
+}
+
+// ============================================================================
+// CAS CONCRET #7: LE PARC D'UN CHÂTEAU — C'EST QUOI 1 HA, 10 HA ET 1 KM² ?
+// ============================================================================
+export function mountEstateHack(container) {
+  let hectares = 10;
+
+  container.innerHTML = `
+    <div class="hack-sim-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+        <span class="hack-tag">Cas concret #7 · Hectares &amp; km²</span>
+        <span class="mono muted" style="font-size:11.5px">1 ha = 100m × 100m</span>
+      </div>
+      <h3 class="hack-title">Le parc d’un château : c’est quoi 1 ha, 10 ha et 1 km² ?</h3>
+
+      <div class="preset-row" data-ha-presets>
+        <button class="preset-pill" data-ha="1">1 ha</button>
+        <button class="preset-pill active" data-ha="10">10 ha</button>
+        <button class="preset-pill" data-ha="25">25 ha</button>
+        <button class="preset-pill" data-ha="50">50 ha</button>
+        <button class="preset-pill" data-ha="100">100 ha = 1 km²</button>
+      </div>
+
+      <div data-estate-svg></div>
+
+      <div class="slider-group">
+        <label><span>Surface du terrain du domaine</span><strong class="mono txt-green" data-ha-val></strong></label>
+        <input type="range" id="estate-ha" min="1" max="100" step="1" value="${hectares}" />
+      </div>
+
+      <div class="room-metrics" data-estate-metrics></div>
+
+      <div class="case-explain" data-estate-explain></div>
+    </div>
+  `;
+
+  const svgHost = container.querySelector('[data-estate-svg]');
+  const valOut = container.querySelector('[data-ha-val]');
+  const metricsEl = container.querySelector('[data-estate-metrics]');
+  const explainEl = container.querySelector('[data-estate-explain]');
+  const slider = container.querySelector('#estate-ha');
+  const presetBtns = container.querySelectorAll('[data-ha]');
+
+  function update() {
+    const m2 = hectares * 10000;
+    const km2 = hectares / 100;
+    const footballFields = (hectares / 0.714).toFixed(1).replace('.', ',');
+    const sqSideM = Math.sqrt(m2);
+    const perimM = sqSideM * 4;
+    const bikeMins = (perimM / 1000 / 20) * 60; // tour du parc à 20 km/h
+
+    valOut.textContent = `${hectares} ha${hectares === 100 ? ' (= 1 km²)' : ''}`;
+    presetBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.ha) === hectares));
+
+    // 10x10 grid = 1 km x 1 km = 100 squares of 1 ha (100m x 100m) each!
+    const gridSize = 110;
+    const cell = gridSize / 10;
+    const gx0 = 32;
+    const gy0 = 24;
+    let cellsSvg = '';
+    for (let i = 0; i < 100; i++) {
+      const col = i % 10;
+      const row = Math.floor(i / 10);
+      const active = i < hectares;
+      cellsSvg += `<rect x="${(gx0 + col * cell).toFixed(1)}" y="${(gy0 + row * cell).toFixed(1)}" width="${(cell - 1.2).toFixed(1)}" height="${(cell - 1.2).toFixed(1)}" rx="1.5" fill="${active ? '#22C55E' : '#1E2430'}" fill-opacity="${active ? '0.82' : '0.9'}"/>`;
+    }
+
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 156" aria-label="Grille 1 km sur 1 km divisée en 100 carrés de 1 hectare">
+        <!-- 10x10 grid of 1 ha squares -->
+        <rect x="${gx0 - 3}" y="${gy0 - 3}" width="${gridSize + 5}" height="${gridSize + 5}" rx="4" fill="none" stroke="#60A5FA" stroke-width="1.5"/>
+        ${cellsSvg}
+        <!-- 1 km dimension labels -->
+        <text x="${gx0 + gridSize / 2}" y="16" text-anchor="middle" fill="#60A5FA" font-size="10.5" font-family="JetBrains Mono" font-weight="700">1 km = 1 000 m</text>
+        <text x="${gx0 - 8}" y="${gy0 + gridSize / 2}" text-anchor="middle" fill="#60A5FA" font-size="10" font-family="JetBrains Mono" font-weight="700" transform="rotate(-90 ${gx0 - 8} ${gy0 + gridSize / 2})">1 km</text>
+        <text x="${gx0 + gridSize / 2}" y="${gy0 + gridSize + 15}" text-anchor="middle" fill="#949BA8" font-size="9.5" font-family="Inter">100 carrés = 100 ha = 1 km²</text>
+
+        <!-- Right side visual legend -->
+        <rect x="166" y="30" width="14" height="14" rx="2" fill="#22C55E"/>
+        <text x="186" y="41" fill="#F4F4F6" font-size="11" font-family="Inter" font-weight="700">1 carré = 1 ha</text>
+        <text x="186" y="55" fill="#949BA8" font-size="10" font-family="JetBrains Mono">100 m × 100 m</text>
+        <text x="186" y="68" fill="#949BA8" font-size="10" font-family="JetBrains Mono">= 10 000 m²</text>
+
+        <line x1="166" y1="82" x2="304" y2="82" stroke="#252B38" stroke-width="1"/>
+        <text x="166" y="99" fill="#4ADE80" font-size="13" font-family="JetBrains Mono" font-weight="800">${hectares} ha allumés</text>
+        <text x="166" y="115" fill="#F4F4F6" font-size="11" font-family="JetBrains Mono">= ${m2.toLocaleString('fr-FR')} m²</text>
+        <text x="166" y="131" fill="#38BDF8" font-size="10.5" font-family="Inter">≈ ${footballFields} terrains de foot</text>
+      </svg>
+    `;
+
+    metricsEl.innerHTML = `
+      <div class="rm-tile">
+        <span class="rm-lbl">Surface en m²</span>
+        <span class="mono rm-val txt-green">${m2.toLocaleString('fr-FR')} m²</span>
+        <span class="rm-sub">${km2.toFixed(2).replace('.', ',')} km²</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Carré équivalent</span>
+        <span class="mono rm-val txt-accent">${Math.round(sqSideM)} m × ${Math.round(sqSideM)} m</span>
+        <span class="rm-sub">√(${m2.toLocaleString('fr-FR')})</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Clôture (Périmètre)</span>
+        <span class="mono rm-val txt-cyan">${perimM >= 1000 ? (perimM / 1000).toFixed(2) + ' km' : Math.round(perimM) + ' m'}</span>
+        <span class="rm-sub">4 × ${Math.round(sqSideM)} m de tour</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Tour du parc à vélo</span>
+        <span class="mono rm-val">${bikeMins.toFixed(1)} min</span>
+        <span class="rm-sub">À 20 km/h de moyenne</span>
+      </div>
+    `;
+
+    explainEl.innerHTML = `
+      <div><strong>1 hectare (1 ha) :</strong> c’est un carré de <strong>100 m × 100 m = 10 000 m²</strong> (environ 1,4 terrain de foot).</div>
+      <div><strong>10 hectares :</strong> c’est <span class="mono">10 × 10 000 = <strong>100 000 m²</strong></span> — par exemple un grand rectangle de <strong>500 m × 200 m</strong> (clôture : 1 400 m) ou un carré de <strong>316 m × 316 m</strong> (clôture : 1,26 km).</div>
+      <div><strong>1 km × 1 km (= 1 km²) :</strong> comme 1 km = 1 000 m, ça fait <span class="mono">1 000 × 1 000 = <strong>1 000 000 m²</strong></span> = exactement <strong class="txt-green">100 hectares</strong> (les 100 carrés verts) et un périmètre de <strong>4 km</strong> !</div>
+    `;
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      hectares = Number(btn.dataset.ha);
+      slider.value = String(hectares);
+      update();
+    });
+  });
+  slider.addEventListener('input', (e) => { hectares = Number(e.target.value); update(); });
+  update();
+}
+
+// ============================================================================
+// CAS CONCRET #8: PENTES DE BOSSES BMX / DIRT (% vs DEGRÉS + BROUETTES DE TERRE)
+// ============================================================================
+export function mountJumpHack(container) {
+  let base = 3.0;
+  let height = 1.6;
+  let width = 2.0;
+
+  container.innerHTML = `
+    <div class="hack-sim-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+        <span class="hack-tag">Cas concret #8 · Pentes % vs Degrés &amp; Volume</span>
+        <span class="mono muted" style="font-size:11.5px" data-jmp-feel></span>
+      </div>
+      <h3 class="hack-title">Shaper une bosse BMX / Dirt : pente en %, angle en ° &amp; brouettes de terre</h3>
+
+      <div data-jmp-svg></div>
+
+      <div class="room-metrics" data-jmp-metrics></div>
+
+      <div class="slider-group">
+        <label><span>Longueur de la bosse au sol (base)</span><strong class="mono txt-cyan" data-jmp-b></strong></label>
+        <input type="range" id="jmp-b" min="1.5" max="6" step="0.1" value="${base}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Hauteur de la bosse (h)</span><strong class="mono" style="color:#C084FC" data-jmp-h></strong></label>
+        <input type="range" id="jmp-h" min="0.5" max="3" step="0.1" value="${height}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Largeur de la bosse</span><strong class="mono" data-jmp-w></strong></label>
+        <input type="range" id="jmp-w" min="1" max="4" step="0.1" value="${width}" />
+      </div>
+
+      <div class="case-explain" data-jmp-explain></div>
+    </div>
+  `;
+
+  const feelEl = container.querySelector('[data-jmp-feel]');
+  const svgHost = container.querySelector('[data-jmp-svg]');
+  const metricsEl = container.querySelector('[data-jmp-metrics]');
+  const explainEl = container.querySelector('[data-jmp-explain]');
+  const bOut = container.querySelector('[data-jmp-b]');
+  const hOut = container.querySelector('[data-jmp-h]');
+  const wOut = container.querySelector('[data-jmp-w]');
+
+  function update() {
+    const slopePct = (height / base) * 100;
+    const angleDeg = (Math.atan2(height, base) * 180) / Math.PI;
+    const rampLen = Math.hypot(base, height);
+    const volM3 = ((base * height) / 2) * width;
+    const wheelbarrows = Math.round(volM3 * 10); // 1 brouette pleine ≈ 100 L = 0,1 m³
+
+    let feel = 'Bosse roulante (Pump Track)';
+    if (angleDeg >= 24 && angleDeg <= 38) feel = 'Tremplin Dirt équilibré';
+    else if (angleDeg > 38) feel = 'Gros kicker raide !';
+
+    feelEl.textContent = feel;
+    bOut.textContent = `${base.toFixed(1)} m`;
+    hOut.textContent = `${height.toFixed(1)} m`;
+    wOut.textContent = `${width.toFixed(1)} m`;
+
+    // Scale SVG ramp cleanly
+    const scale = Math.min(200 / base, 96 / height);
+    const pxW = base * scale;
+    const pxH = height * scale;
+    const x0 = 44;
+    const y0 = 126;
+    const x1 = x0 + pxW;
+    const y1 = y0 - pxH;
+
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 150" aria-label="Profil d'une bosse BMX avec angle, pente en pourcentage et volume">
+        <line x1="16" y1="${y0}" x2="304" y2="${y0}" stroke="#334155" stroke-width="2"/>
+        <!-- Earth ramp -->
+        <polygon points="${x0},${y0} ${x1},${y0} ${x1},${y1}" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Curved lip hint -->
+        <path d="M ${x0} ${y0} Q ${(x0 + x1) * 0.55} ${y0} ${x1} ${y1}" fill="none" stroke="#4ADE80" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <polyline points="${x1 - 10},${y0} ${x1 - 10},${y0 - 10} ${x1},${y0 - 10}" fill="none" stroke="#949BA8" stroke-width="1.4"/>
+        <!-- Labels -->
+        <text x="${(x0 + x1) / 2}" y="${y0 + 16}" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-family="JetBrains Mono">Base = ${base.toFixed(1)} m</text>
+        <text x="${x1 + 8}" y="${(y0 + y1) / 2 + 4}" fill="#C084FC" font-size="10.5" font-family="JetBrains Mono">h = ${height.toFixed(1)} m</text>
+        <text x="${x0 + 34}" y="${y0 - 6}" fill="#4ADE80" font-size="11" font-family="JetBrains Mono" font-weight="700">${angleDeg.toFixed(0)}°</text>
+        <text x="16" y="20" fill="#FCD34D" font-size="11" font-family="JetBrains Mono" font-weight="700">Pente = ${Math.round(slopePct)}%  (angle ${angleDeg.toFixed(1)}°)</text>
+      </svg>
+    `;
+
+    metricsEl.innerHTML = `
+      <div class="rm-tile">
+        <span class="rm-lbl">Angle de décollage</span>
+        <span class="mono rm-val txt-green">${angleDeg.toFixed(1)}°</span>
+        <span class="rm-sub">tan(α) = ${height.toFixed(1)} ÷ ${base.toFixed(1)}</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Pente en % (panneau route)</span>
+        <span class="mono rm-val txt-amber">${Math.round(slopePct)} %</span>
+        <span class="rm-sub">100 % = 45° (h = base)</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Longueur de pente</span>
+        <span class="mono rm-val txt-accent">${rampLen.toFixed(2)} m</span>
+        <span class="rm-sub">Pythagore √(b² + h²)</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Terre nécessaire</span>
+        <span class="mono rm-val txt-cyan">${volM3.toFixed(1)} m³</span>
+        <span class="rm-sub">≈ ${wheelbarrows} brouettes (100 L)</span>
+      </div>
+    `;
+
+    explainEl.innerHTML = `
+      <div><strong>Le piège classique :</strong> une pente à <strong>10 %</strong> sur un panneau de route ne vaut PAS 10° ! Ça veut dire « tu montes de 10 m quand tu avances de 100 m » (soit seulement <strong>5,7°</strong>). Une pente à <strong>100 %</strong> correspond à <strong>45°</strong> !</div>
+      <div><strong>Volume de terre (prisme triangulaire) :</strong> aire du côté triangle <span class="mono">(${base.toFixed(1)} × ${height.toFixed(1)}) ÷ 2 = ${((base * height) / 2).toFixed(2)} m²</span>, puis × la largeur <span class="mono">${width.toFixed(1)} m</span> = <strong class="mono txt-cyan">${volM3.toFixed(1)} m³</strong> (soit environ <strong>${wheelbarrows} brouettes</strong> bien pleines !).</div>
+    `;
+  }
+
+  container.querySelector('#jmp-b').addEventListener('input', (e) => { base = Number(e.target.value); update(); });
+  container.querySelector('#jmp-h').addEventListener('input', (e) => { height = Number(e.target.value); update(); });
+  container.querySelector('#jmp-w').addEventListener('input', (e) => { width = Number(e.target.value); update(); });
+  update();
+}
