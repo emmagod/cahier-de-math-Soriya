@@ -12,7 +12,8 @@ import {
   mountInsulationHack,
   mountEstateHack,
   mountJumpHack,
-  mountEquationCakeHack
+  mountEquationCakeHack,
+  mountBananaHack
 } from './extras.js';
 import { LAB_LIST, renderLab, renderExerciseDiagram } from './labs.js';
 import {
@@ -268,6 +269,7 @@ export function renderFichesView(container, activeFicheId, actions) {
 
       <div id="sim-room-slot"></div>
       <div id="sim-eqcake-slot"></div>
+      <div id="sim-banana-slot"></div>
       <div id="sim-wheel-slot"></div>
       <div id="sim-roof-slot"></div>
       <div id="sim-climbing-slot"></div>
@@ -300,6 +302,7 @@ export function renderFichesView(container, activeFicheId, actions) {
 
     mountRoomHack(container.querySelector('#sim-room-slot'));
     mountEquationCakeHack(container.querySelector('#sim-eqcake-slot'));
+    mountBananaHack(container.querySelector('#sim-banana-slot'));
     mountWheelHack(container.querySelector('#sim-wheel-slot'));
     mountRoofHack(container.querySelector('#sim-roof-slot'));
     mountClimbingHack(container.querySelector('#sim-climbing-slot'));

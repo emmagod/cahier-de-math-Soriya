@@ -1981,3 +1981,207 @@ export function mountEquationCakeHack(container) {
     ];
   });
 }
+
+// ============================================================================
+// CAS CONCRET #10: PLANTATION DE BANANIERS (BELIZE / BALI · POSER x & MARCHÉ)
+// ============================================================================
+export function mountBananaHack(container) {
+  let L = 50;        // longueur terrain (m)
+  let l = 20;        // largeur terrain (m)
+  let spacing = 5;   // distance entre bananiers (m) -> carré spacing x spacing
+  let kgPerTree = 25; // kilos par bananier par récolte
+
+  container.innerHTML = `
+    <div class="hack-sim-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+        <span class="hack-tag">Cas concret · Plantation de bananiers (Belize / Bali)</span>
+        <span class="mono muted" style="font-size:11.5px">Poser x = ce qu’on cherche</span>
+      </div>
+      <h3 class="hack-title">Planter des bananiers sur un terrain : combien d’arbres (x) et de kilos au marché ?</h3>
+
+      <div class="story-intro">
+        <p>Imagine que tu aides dans une ferme tropicale au Belize ou à Bali : on te confie un terrain rectangulaire (par exemple <strong>50 m sur 20 m</strong>) pour planter des bananiers. Chaque bananier a besoin d’espace pour ses feuilles et ses racines — disons un carré de <strong>5 m sur 5 m</strong> (soit <strong>25 m²</strong> par arbre).</p>
+        <p>En maths, quand on ne connaît pas encore ce qu’on cherche, on lui donne le nom <strong class="mono">x</strong> : ici, <strong>soit <span class="mono">x</span> = le nombre de bananiers</strong>. Comme chaque bananier prend 25 m², on pose tout simplement l’équation : <strong class="mono">25 × x = Aire du terrain</strong> ! Puis on multiplie <span class="mono">x</span> par la récolte d’un arbre (≈ 25 kg) pour savoir combien vendre au marché.</p>
+      </div>
+
+      <div data-ban-svg></div>
+
+      <div class="room-metrics" data-ban-metrics></div>
+
+      <div class="slider-group">
+        <label><span>Longueur de la parcelle (L)</span><strong class="mono" data-ban-len></strong></label>
+        <input type="range" id="ban-L" min="20" max="80" step="5" value="${L}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Largeur de la parcelle (l)</span><strong class="mono" data-ban-wid></strong></label>
+        <input type="range" id="ban-l" min="10" max="50" step="5" value="${l}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Espacement entre bananiers (e × e)</span><strong class="mono txt-amber" data-ban-sp></strong></label>
+        <input type="range" id="ban-sp" min="3" max="6" step="0.5" value="${spacing}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Récolte par bananier (1 régime)</span><strong class="mono txt-green" data-ban-kg></strong></label>
+        <input type="range" id="ban-kg" min="15" max="35" step="1" value="${kgPerTree}" />
+      </div>
+
+      <div class="case-explain" data-ban-explain></div>
+      <div data-ban-quiz></div>
+    </div>
+  `;
+
+  const svgHost = container.querySelector('[data-ban-svg]');
+  const metricsEl = container.querySelector('[data-ban-metrics]');
+  const explainEl = container.querySelector('[data-ban-explain]');
+  const lenOut = container.querySelector('[data-ban-len]');
+  const widOut = container.querySelector('[data-ban-wid]');
+  const spOut = container.querySelector('[data-ban-sp]');
+  const kgOut = container.querySelector('[data-ban-kg]');
+
+  function update() {
+    const area = L * l;
+    const perTreeArea = spacing * spacing;
+    const cols = Math.floor(L / spacing);
+    const rows = Math.floor(l / spacing);
+    const treesGrid = cols * rows;
+    const totalKg = treesGrid * kgPerTree;
+    const tons = totalKg / 1000;
+
+    lenOut.textContent = `${L} m (${cols} lignes)`;
+    widOut.textContent = `${l} m (${rows} rangs)`;
+    spOut.textContent = `${spacing} m × ${spacing} m (${perTreeArea} m²)`;
+    kgOut.textContent = `${kgPerTree} kg / arbre`;
+
+    // Draw top-down plantation SVG with actual planted banana trees in rows!
+    const maxW = 244, maxH = 104;
+    const scale = Math.min(maxW / L, maxH / l);
+    const pxW = L * scale;
+    const pxH = l * scale;
+    const x0 = (320 - pxW) / 2;
+    const y0 = 24 + (maxH - pxH) / 2;
+
+    // Cap visual dots so dense grids stay crisp and fast
+    const stepC = cols > 16 ? Math.ceil(cols / 14) : 1;
+    const stepR = rows > 10 ? Math.ceil(rows / 8) : 1;
+    const cellW = pxW / Math.max(1, cols);
+    const cellH = pxH / Math.max(1, rows);
+    const dotR = Math.max(2.2, Math.min(5.2, Math.min(cellW, cellH) * 0.34));
+
+    let treesSvg = '';
+    for (let r = 0; r < rows; r += stepR) {
+      for (let c = 0; c < cols; c += stepC) {
+        const cx = (x0 + (c + 0.5) * cellW).toFixed(1);
+        const cy = (y0 + (r + 0.5) * cellH).toFixed(1);
+        treesSvg += `<circle cx="${cx}" cy="${cy}" r="${dotR.toFixed(1)}" fill="#22C55E" fill-opacity="0.82"/>`;
+      }
+    }
+
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 156" aria-label="Plan de la plantation de bananiers en rangées">
+        <text x="160" y="15" text-anchor="middle" fill="#949BA8" font-size="9.5" font-family="Inter" font-weight="600">Parcelle ${L} m × ${l} m = ${area.toLocaleString('fr-FR')} m² · ${cols} × ${rows} = ${treesGrid} bananiers</text>
+        <!-- Soil rectangle -->
+        <rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${pxW.toFixed(1)}" height="${pxH.toFixed(1)}" rx="4" fill="#1C1917" stroke="#84CC16" stroke-width="1.8"/>
+        <!-- Banana tree canopy dots -->
+        ${treesSvg}
+        <!-- Dimensions -->
+        <text x="${(x0 + pxW / 2).toFixed(1)}" y="${(y0 + pxH + 16).toFixed(1)}" text-anchor="middle" fill="#F4F4F6" font-size="10.5" font-family="JetBrains Mono" font-weight="700">L = ${L} m</text>
+        <text x="${(x0 - 7).toFixed(1)}" y="${(y0 + pxH / 2 + 4).toFixed(1)}" text-anchor="end" fill="#F4F4F6" font-size="10.5" font-family="JetBrains Mono" font-weight="700">${l} m</text>
+      </svg>
+    `;
+
+    metricsEl.innerHTML = `
+      <div class="rm-tile">
+        <span class="rm-lbl">Aire du terrain</span>
+        <span class="mono rm-val txt-accent">${area.toLocaleString('fr-FR')} m²</span>
+        <span class="rm-sub">${L} m × ${l} m</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Place par bananier</span>
+        <span class="mono rm-val txt-amber">${perTreeArea} m²</span>
+        <span class="rm-sub">Carré ${spacing} m × ${spacing} m</span>
+      </div>
+      <div class="rm-tile" style="border-color:rgba(34,197,94,0.4)">
+        <span class="rm-lbl">Bananiers (x)</span>
+        <span class="mono rm-val txt-green">${treesGrid} arbres</span>
+        <span class="rm-sub">${cols} colonnes × ${rows} rangs</span>
+      </div>
+      <div class="rm-tile">
+        <span class="rm-lbl">Récolte au marché</span>
+        <span class="mono rm-val txt-cyan">${totalKg.toLocaleString('fr-FR')} kg</span>
+        <span class="rm-sub">${tons.toFixed(2).replace('.', ',')} tonne${tons >= 2 ? 's' : ''} (${kgPerTree} kg/arbre)</span>
+      </div>
+    `;
+
+    explainEl.innerHTML = `
+      <div><strong>1 · On pose l’inconnue :</strong> soit <strong class="mono">x</strong> = le nombre de bananiers qu’on peut planter.</div>
+      <div><strong>2 · On écrit l’équation :</strong> chaque arbre occupe <span class="mono">${perTreeArea} m²</span> sur un terrain de <span class="mono">${area.toLocaleString('fr-FR')} m²</span> → <strong class="mono txt-accent">${perTreeArea}x = ${area.toLocaleString('fr-FR')}</strong>.</div>
+      <div><strong>3 · On résout (× devient ÷) :</strong> <span class="mono">x = ${area.toLocaleString('fr-FR')} ÷ ${perTreeArea} = <strong class="txt-green">${Math.floor(area / perTreeArea)} bananiers</strong></span> (en rangées droites : <span class="mono">${cols} × ${rows} = ${treesGrid}</span>).</div>
+      <div><strong>4 · Récolte pour le marché :</strong> <span class="mono">${treesGrid} × ${kgPerTree} kg = <strong class="txt-cyan">${totalKg.toLocaleString('fr-FR')} kg</strong></span> de bananes à vendre en fin de saison !</div>
+    `;
+  }
+
+  container.querySelector('#ban-L').addEventListener('input', (e) => { L = Number(e.target.value); update(); });
+  container.querySelector('#ban-l').addEventListener('input', (e) => { l = Number(e.target.value); update(); });
+  container.querySelector('#ban-sp').addEventListener('input', (e) => { spacing = Number(e.target.value); update(); });
+  container.querySelector('#ban-kg').addEventListener('input', (e) => { kgPerTree = Number(e.target.value); update(); });
+  update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-ban-quiz]'), 'Exos infinis · Plantation de bananiers', (rand) => {
+    const sp = rand ? rPick([4, 5]) : 5;
+    const perTree = sp * sp; // 16 or 25
+    const cols = rand ? rPick([8, 10, 12]) : 10;
+    const rows = rand ? rPick([4, 5, 6]) : 4;
+    const tL = cols * sp;
+    const tl = rows * sp;
+    const tArea = tL * tl;
+    const trees = cols * rows;
+    const kg = rand ? rPick([20, 25, 30]) : 20;
+    const totalKg = trees * kg;
+
+    // Step 4: Net revenue equation at the market: revPerTree * x - transport = targetNet
+    const revPerTree = rand ? rPick([30, 40, 50]) : 40;
+    const transport = rand ? rPick([100, 150, 200]) : 100;
+    const xTarget = rand ? rPick([15, 20, 25, 30]) : 25;
+    const targetNet = revPerTree * xTarget - transport;
+
+    return [
+      {
+        label: 'Aire de la parcelle',
+        question: `Une parcelle de ferme mesure ${tL} m de long sur ${tl} m de large. Quelle est son aire (en m²) ?`,
+        formula: `Aire = ${tL} × ${tl}`,
+        type: 'numeric',
+        expectedValue: tArea,
+        hint: `Multiplie Longueur × largeur : ${tL} × ${tl} = ${tArea} m².`,
+        praise: `Nickel ! Le terrain fait ${tArea} m². Maintenant on pose x = nombre de bananiers :`
+      },
+      {
+        label: 'Poser l’équation pour x',
+        question: `Chaque bananier a besoin de ${perTree} m² (${sp} m × ${sp} m). Soit x le nombre de bananiers : résous ${perTree}x = ${tArea} pour trouver x :`,
+        formula: `${perTree}x = ${tArea}  →  x = ?`,
+        type: 'numeric',
+        expectedValue: trees,
+        hint: `Comme ${perTree} multiplie x, il passe de l’autre côté en division : x = ${tArea} ÷ ${perTree} = ${trees}.`,
+        praise: `Bien joué ! Tu peux planter ${trees} bananiers sur cette parcelle. Voyons la récolte au marché :`
+      },
+      {
+        label: 'Récolte au marché',
+        question: `Si chacun de tes ${trees} bananiers donne ${kg} kg de bananes en fin de saison, combien de kg peux-tu espérer vendre au marché ?`,
+        formula: `Récolte = ${trees} × ${kg} kg`,
+        type: 'numeric',
+        expectedValue: totalKg,
+        hint: `Multiplie le nombre d’arbres par les kilos par arbre : ${trees} × ${kg} = ${totalKg} kg.`,
+        praise: `Top ! ${totalKg} kg de bananes ! Dernier défi : une vraie équation de bénéfice au marché :`
+      },
+      {
+        label: 'Équation du marché (avec x)',
+        school: true,
+        question: `Au marché, chaque bananier te rapporte ${revPerTree} €, mais le transport coûte ${transport} €. Combien de bananiers x faut-il pour gagner ${targetNet} € net ?`,
+        formula: `${revPerTree}x − ${transport} = ${targetNet}`,
+        type: 'numeric',
+        expectedValue: xTarget,
+        hint: `1) −${transport} passe en +${transport} : ${revPerTree}x = ${targetNet + transport}.  2) Divise par ${revPerTree} : x = ${targetNet + transport} ÷ ${revPerTree} = ${xTarget}.`,
+        praise: `Franchement bravo ! x = ${xTarget} bananiers. Tu sais maintenant mettre un vrai problème en équation et le résoudre !`
+      }
+    ];
+  });
+}
