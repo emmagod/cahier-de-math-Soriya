@@ -1,0 +1,18 @@
+{
+  "name": "MATHS · 4e → Cap Brevet",
+  "short_name": "MATHS 4e-3e",
+  "description": "Entraîneur de maths 4ème et 3ème + décomposeur d'expressions littérales.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B0C0F",
+  "theme_color": "#0B0C0F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

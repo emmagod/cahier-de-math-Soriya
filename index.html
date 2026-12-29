@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0C0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MATHS · 4e → Cap Brevet</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <button class="brand-btn" id="btn-brand" aria-label="Accueil">
+          <span class="brand-badge mono">x²</span>
+          <span class="brand-text">
+            <span class="brand-title">MATHS</span>
+            <span class="brand-sub">4e → Cap Brevet</span>
+          </span>
+        </button>
+
+        <div class="topbar-stats">
+          <button class="pill-stat" id="btn-top-signs" title="Règles des signes & x²">
+            <span class="mono">±</span> Règles
+          </button>
+          <button class="pill-stat" id="btn-top-info" title="Suivi des paliers">
+            Suivi
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="main-content" id="main-content" aria-live="polite">
+      <!-- Rendered by app.js -->
+    </main>
+
+    <!-- Bottom Mobile Navigation (4 focused tabs) -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-item active" data-route="home">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+        <span>Programme</span>
+      </button>
+      <button class="nav-item" data-route="fiches">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Fiches</span>
+      </button>
+      <button class="nav-item" data-route="decompose">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+        <span>Décomposer</span>
+      </button>
+      <button class="nav-item" data-route="labs">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 17 12 6l7 11"/></svg>
+        <span>Schémas</span>
+      </button>
+    </nav>
+
+    <!-- Global Modal Container -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-sheet" id="modal-sheet"></div>
+    </div>
+
+    <!-- Subtle Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
