@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maths-4e3e-v8';
+const CACHE_NAME = 'maths-4e3e-v9';
 const ASSETS = [
   './',
   './index.html',

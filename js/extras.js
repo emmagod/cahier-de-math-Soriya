@@ -1,5 +1,6 @@
-// "Hacks & Cas concrets" (Real-world visual cases + interactive simulators)
+// "Hacks & Cas concrets" (Real-world spoken explanations + interactive simulators + 3-step guided practice)
 // + "00 · Les Bases" (Zero-judgment foundation review)
+import { evaluateNumericAnswer, evaluatePolyAnswer } from './algebra.js';
 
 export const MATH_HACKS = [
   {
@@ -179,6 +180,149 @@ export const BASES_MODULES = [
 ];
 
 // ============================================================================
+// REUSABLE 3-STEP GUIDED MINI-QUIZ ("Prendre par la main" + Encouragements)
+// ============================================================================
+function mountGuidedMiniQuiz(host, title, steps) {
+  let stepIdx = 0;
+  let showHint = false;
+  let solvedStep = false;
+  let finishedAll = false;
+  let feedback = null; // { status, text }
+  let currentVal = '';
+
+  function render() {
+    if (finishedAll) {
+      host.innerHTML = `
+        <div class="mini-quiz done-box">
+          <div class="mq-done-title">✓ Parcours bouclé (${steps.length}/${steps.length})</div>
+          <p class="mq-done-text">
+            Franchement bien joué : tu viens de passer du cas concret aux maths d’école sans bloquer. C’est exactement comme ça qu’on devient bon !
+          </p>
+          <button type="button" class="btn-ghost" data-mq-restart>Refaire ces ${steps.length} mini-exos</button>
+        </div>
+      `;
+      host.querySelector('[data-mq-restart]').addEventListener('click', () => {
+        stepIdx = 0;
+        showHint = false;
+        solvedStep = false;
+        finishedAll = false;
+        feedback = null;
+        currentVal = '';
+        render();
+      });
+      return;
+    }
+
+    const st = steps[stepIdx];
+    const isPoly = st.type === 'poly';
+
+    host.innerHTML = `
+      <div class="mini-quiz">
+        <div class="mq-head">
+          <span class="mq-kicker">${title}</span>
+          <div class="mq-dots">
+            ${steps.map((_, i) => `<span class="mq-dot ${i < stepIdx ? 'done' : i === stepIdx ? 'current' : ''}"></span>`).join('')}
+          </div>
+        </div>
+
+        <div class="mq-step-badge ${st.school ? 'is-school' : ''}">
+          Étape ${stepIdx + 1}/${steps.length} · ${st.label}
+        </div>
+
+        <p class="mq-question">${st.question}</p>
+        ${st.formula ? `<div class="mq-formula mono">${st.formula}</div>` : ''}
+
+        ${feedback ? `<div class="feedback-box ${feedback.status}">${feedback.text}</div>` : ''}
+
+        ${!solvedStep ? `
+          <div class="mq-input-row">
+            <input
+              type="text"
+              class="mq-input mono"
+              data-mq-input
+              value="${String(currentVal).replace(/"/g, '&quot;')}"
+              placeholder="${st.placeholder || (isPoly ? 'Ex : 4x + 12' : 'Ta réponse…')}"
+              autocomplete="off"
+              inputmode="${isPoly ? 'text' : 'decimal'}"
+            />
+            <button type="button" class="btn-primary mq-submit" data-mq-check>Vérifier</button>
+          </div>
+          ${isPoly ? `
+            <div class="mq-quick-keys">
+              ${['x', 'x²', ' + ', ' - '].map((k) => `<button type="button" class="mq-key mono" data-ins="${k}">${k.trim()}</button>`).join('')}
+            </div>
+          ` : ''}
+          <div class="mq-help-row">
+            <button type="button" class="btn-ghost" data-mq-hint>
+              ${showHint ? 'Masquer l’aide' : 'Besoin d’un coup de pouce ?'}
+            </button>
+          </div>
+          ${showHint ? `<div class="hint-box">${st.hint}</div>` : ''}
+        ` : `
+          <button type="button" class="btn-green btn-full" data-mq-next>
+            ${stepIdx < steps.length - 1 ? `Étape suivante (${stepIdx + 2}/${steps.length}) →` : 'Terminer cette mini-série ✓'}
+          </button>
+        `}
+      </div>
+    `;
+
+    const inp = host.querySelector('[data-mq-input]');
+    const checkBtn = host.querySelector('[data-mq-check]');
+    const hintBtn = host.querySelector('[data-mq-hint]');
+    const nextBtn = host.querySelector('[data-mq-next]');
+
+    function validate() {
+      const val = inp ? inp.value : currentVal;
+      currentVal = val;
+      const ev = isPoly
+        ? evaluatePolyAnswer(val, st.expectedPoly, { requireReduced: true })
+        : evaluateNumericAnswer(val, st.expectedValue, st.tolerance ?? 0.15);
+
+      if (ev.status === 'correct') {
+        solvedStep = true;
+        feedback = { status: 'correct', text: st.praise };
+      } else {
+        feedback = { status: ev.status, text: ev.message };
+      }
+      render();
+    }
+
+    if (inp) {
+      inp.addEventListener('input', () => { currentVal = inp.value; });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') validate(); });
+    }
+    if (checkBtn) checkBtn.addEventListener('click', validate);
+    if (hintBtn) hintBtn.addEventListener('click', () => { showHint = !showHint; render(); });
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (stepIdx < steps.length - 1) {
+          stepIdx++;
+          showHint = false;
+          solvedStep = false;
+          feedback = null;
+          currentVal = '';
+        } else {
+          finishedAll = true;
+        }
+        render();
+      });
+    }
+    host.querySelectorAll('[data-ins]').forEach((btn) => {
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => {
+        if (!inp) return;
+        const k = btn.dataset.ins;
+        inp.value += k;
+        currentVal = inp.value;
+        inp.focus();
+      });
+    });
+  }
+
+  render();
+}
+
+// ============================================================================
 // CAS CONCRET #1: ROUE DE VÉLO (POUCES, RAYON, PÉRIMÈTRE AU SOL, AIRE & PI)
 // ============================================================================
 export function mountWheelHack(container) {
@@ -199,6 +343,11 @@ export function mountWheelHack(container) {
       </div>
       <h3 class="hack-title">Roue de BMX (20") vs VTT (26") : pouces, rayon, trace au sol &amp; π</h3>
 
+      <div class="story-intro">
+        <p>Quand on parle d’une roue de <strong>20 pouces</strong> (BMX) ou de <strong>26 pouces</strong> (VTT), ce sont des mesures américaines : <strong>1 pouce vaut 2,54 cm</strong>. Ce chiffre donne toujours le <strong>diamètre</strong> total de la roue (de tout en bas du pneu jusqu’à tout en haut). Le <strong>rayon</strong>, c’est littéralement la longueur d’un rayon en métal du centre jusqu’au bord — donc la moitié du diamètre.</p>
+        <p>Et si tu mets une goutte de peinture sur ton pneu et que tu fais <strong>un tour complet de roue par terre</strong>, la trace laissée au sol correspond exactement au <strong>périmètre</strong> de la roue. Essaie en faisant glisser le curseur juste en dessous :</p>
+      </div>
+
       <div class="preset-row" data-wheel-tabs>
         ${wheelSizes.map((w) => `
           <button class="preset-pill ${w.inches === inches ? 'active' : ''}" data-wheel="${w.inches}">${w.label}</button>
@@ -215,10 +364,11 @@ export function mountWheelHack(container) {
       <div class="room-metrics" data-wheel-metrics></div>
 
       <div class="case-explain">
-        <div><strong>C’est quoi les pouces (") ?</strong> C’est l’unité américaine/anglaise (<em>inch</em>, autrefois la largeur d’un pouce). Exactement <strong>1 pouce = 2,54 cm</strong>. En vélo, 20" ou 26" indique le <strong>diamètre</strong> total de la roue (pas le rayon !).</div>
-        <div><strong>C’est quoi π (Pi ≈ 3,14) ?</strong> Prends <em>n’importe quel cercle</em> (une pièce, un BMX 20", un VTT 26", la Terre) : si tu déroules son contour par terre sur un tour complet, la trace mesure <strong>TOUJOURS 3,14159… fois son diamètre</strong>. C’est ce rapport magique fixe qu’on appelle <strong>π</strong>.</div>
-        <div><strong>Pourquoi l’aire vaut π × r² ?</strong> Si tu découpes la roue en fines parts de pizza et que tu les ranges tête-bêche, elles forment un rectangle de hauteur <strong>r</strong> et de largeur la moitié du tour (<strong>π × r</strong>) → aire = <strong>r × π × r = π × r²</strong> !</div>
+        <div><strong>C’est quoi π (Pi ≈ 3,14) ?</strong> Prends <em>n’importe quel cercle</em> (une pièce, un BMX 20", un VTT 26", la Terre) : la trace d’un tour complet mesure <strong>TOUJOURS 3,14159… fois son diamètre</strong>. C’est juste ce rapport universel qu’on appelle <strong>π</strong>.</div>
+        <div><strong>Et l’aire du disque (la surface pleine de la roue) ?</strong> Si tu découpes la roue en fines parts de pizza et que tu les ranges tête-bêche, elles forment un rectangle de hauteur <strong>r</strong> et de largeur <strong>π × r</strong> → <strong>Aire = π × r²</strong> !</div>
       </div>
+
+      <div data-wheel-quiz></div>
     </div>
   `;
 
@@ -320,6 +470,38 @@ export function mountWheelHack(container) {
     update();
   });
   update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-wheel-quiz]'), 'À toi de tester · Roue & π', [
+    {
+      label: 'Concret facile',
+      question: 'Une roue de vélo a un diamètre de 60 cm. Quelle est la longueur d’un rayon métallique (en cm) ?',
+      type: 'numeric',
+      expectedValue: 30,
+      hint: 'Le rayon part du centre jusqu’au bord : c’est exactement la moitié du diamètre (60 ÷ 2).',
+      praise: 'Nickel ! Rayon = moitié du diamètre (30 cm). On continue sur la distance au sol :'
+    },
+    {
+      label: '1 tour de roue au sol',
+      question: 'Toujours avec cette roue de 60 cm de diamètre, combien de cm avance-t-elle en 1 tour complet ? (Prends π ≈ 3,14)',
+      formula: 'Périmètre = π × Diamètre = 3,14 × 60',
+      type: 'numeric',
+      expectedValue: 188.4,
+      tolerance: 0.6,
+      hint: 'Calcule 3,14 × 60 (astuce : 3 × 60 = 180, et 0,14 × 60 = 8,4 → 188,4 cm).',
+      praise: 'Bien joué ! En 1 tour complet, la roue avance de 188,4 cm (presque 1,90 m). Dernier cran, version cours avec x :'
+    },
+    {
+      label: 'Version cours (avec x)',
+      school: true,
+      question: 'Un cercle a un rayon égal à (x + 2). Son diamètre vaut le double : développe et réduis 2(x + 2) :',
+      formula: 'Diamètre = 2(x + 2)',
+      type: 'poly',
+      expectedPoly: { a: 0, b: 2, c: 4 },
+      placeholder: 'Ex : 2x + 4',
+      hint: 'Distribue le 2 sur x puis sur +2 : (2 × x) + (2 × 2).',
+      praise: 'Parfait ! 2(x + 2) = 2x + 4. Tu viens de relier une roue de vélo à la distributivité du cours.'
+    }
+  ]);
 }
 
 // ============================================================================
@@ -339,6 +521,10 @@ export function mountRoofHack(container) {
       </div>
       <h3 class="hack-title">Refaire le toit d’une grande maison : combien de tuiles acheter ?</h3>
 
+      <div class="story-intro">
+        <p>Si tu dois commander des tuiles pour refaire le toit d’une grande maison, tu ne peux pas juste mesurer la largeur au sol : <strong>comme le toit est penché, la pente est plus longue que le sol</strong>. On commence donc par calculer la vraie longueur d’un pan avec <strong>Pythagore</strong>, puis on calcule l’aire des 2 côtés du toit pour savoir combien de tuiles acheter.</p>
+      </div>
+
       <div data-roof-svg></div>
 
       <div class="slider-group">
@@ -355,6 +541,7 @@ export function mountRoofHack(container) {
       </div>
 
       <div class="case-explain" data-roof-explain></div>
+      <div data-roof-quiz></div>
     </div>
   `;
 
@@ -402,6 +589,38 @@ export function mountRoofHack(container) {
   container.querySelector('#roof-W').addEventListener('input', (e) => { houseW = Number(e.target.value); update(); });
   container.querySelector('#roof-H').addEventListener('input', (e) => { roofH = Number(e.target.value); update(); });
   update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-roof-quiz]'), 'À toi de tester · Toit & Tuiles', [
+    {
+      label: 'Longueur de la pente',
+      question: 'Un toit a une demi-largeur de 4 m au sol et une hauteur sous pointe de 3 m. Combien mesure le pan incliné (en m) ?',
+      formula: 'Pan² = 4² + 3²',
+      type: 'numeric',
+      expectedValue: 5,
+      hint: 'Pythagore : 4² + 3² = 16 + 9 = 25, puis √25 = 5 m (le fameux 3-4-5 !).',
+      praise: 'Exact ! 5 m de pente. Maintenant on calcule la surface totale des 2 côtés du toit :'
+    },
+    {
+      label: 'Surface + tuiles',
+      question: 'La maison fait 10 m de long et chaque pan mesure 5 m de large. Quelle est la surface TOTALE des 2 pans du toit (en m²) ?',
+      formula: '2 pans = 2 × (10 × 5)',
+      type: 'numeric',
+      expectedValue: 100,
+      hint: 'Un côté = 10 × 5 = 50 m². Il y a 2 côtés identiques → 50 × 2 = 100 m² (soit 1 200 tuiles à 12/m² !).',
+      praise: 'Super ! 100 m² au total. Dernière étape version cours de maths avec x :'
+    },
+    {
+      label: 'Version cours (avec x)',
+      school: true,
+      question: 'Un pan de toit mesure 5 m de large et (2x + 3) m de long. Développe son aire : 5(2x + 3) :',
+      formula: 'Aire d’un pan = 5(2x + 3)',
+      type: 'poly',
+      expectedPoly: { a: 0, b: 10, c: 15 },
+      placeholder: 'Ex : 10x + 15',
+      hint: 'Distribue 5 sur 2x (= 10x) puis sur +3 (= +15).',
+      praise: 'Nickel ! 5(2x + 3) = 10x + 15 m². Tu gères la formule avec x comme si c’étaient de vrais mètres.'
+    }
+  ]);
 }
 
 // ============================================================================
@@ -419,6 +638,10 @@ export function mountClimbingHack(container) {
       </div>
       <h3 class="hack-title">Escalade : à quelle distance es-tu de ton frère en haut du mur ?</h3>
 
+      <div class="story-intro">
+        <p>Imagine que ton frère grimpe un mur d’escalade vertical et qu’il arrive en haut, pendant que toi tu es en bas, reculé de <strong>5 mètres</strong> du pied du mur. Quelle distance en ligne droite vous sépare ? Comme le mur vertical et le sol plat forment un <strong>angle droit (90°)</strong>, c’est un triangle rectangle — et le théorème de <strong>Pythagore</strong> te donne la distance exacte tout de suite.</p>
+      </div>
+
       <div data-climb-svg></div>
 
       <div class="slider-group">
@@ -431,6 +654,7 @@ export function mountClimbingHack(container) {
       </div>
 
       <div class="case-explain" data-climb-explain></div>
+      <div data-climb-quiz></div>
     </div>
   `;
 
@@ -488,6 +712,37 @@ export function mountClimbingHack(container) {
   container.querySelector('#climb-H').addEventListener('input', (e) => { climbH = Number(e.target.value); update(); });
   container.querySelector('#climb-D').addEventListener('input', (e) => { distWall = Number(e.target.value); update(); });
   update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-climb-quiz]'), 'À toi de tester · Escalade', [
+    {
+      label: 'Distance directe',
+      question: 'Ton frère est monté à 8 m de haut, et tu es reculé à 6 m du mur. Quelle distance directe vous sépare (en m) ?',
+      formula: 'd² = 6² + 8²',
+      type: 'numeric',
+      expectedValue: 10,
+      hint: '6² + 8² = 36 + 64 = 100. Quel nombre multiplié par lui-même donne 100 ? √100 = 10 !',
+      praise: 'Impeccable ! Vous êtes exactement à 10 m l’un de l’autre. On vérifie la corde :'
+    },
+    {
+      label: 'Longueur de corde',
+      question: 'Pour l’assurer en moulinette (8 m côté mur + 10 m en diagonale jusqu’à toi + 2 m pour les nœuds), combien de mètres de corde faut-il ?',
+      type: 'numeric',
+      expectedValue: 20,
+      hint: 'Additionne simplement les 3 morceaux : 8 + 10 + 2.',
+      praise: 'Bien vu : 20 m minimum ! Maintenant un mini-exo type école :'
+    },
+    {
+      label: 'Version cours (avec x)',
+      school: true,
+      question: 'Dans le calcul d’un côté, on tombe sur l’expression (x + 3)². Développe et réduis (x + 3)(x + 3) :',
+      formula: '(x + 3)(x + 3)',
+      type: 'poly',
+      expectedPoly: { a: 1, b: 6, c: 9 },
+      placeholder: 'Ex : x² + 6x + 9',
+      hint: '4 produits : x×x = x², x×3 = +3x, 3×x = +3x, 3×3 = +9. Puis regroupe 3x + 3x = 6x.',
+      praise: 'Solide ! x² + 6x + 9. Tu n’as même pas oublié le double produit 6x !'
+    }
+  ]);
 }
 
 // ============================================================================
@@ -504,6 +759,9 @@ export function mountBuildingHack(container) {
         <span class="mono muted" style="font-size:11.5px">Sans mètre ni drone</span>
       </div>
       <h3 class="hack-title">Mesurer la hauteur d’un building juste avec son ombre</h3>
+      <div class="story-intro">
+        <p>Comment connaître la hauteur d’un immeuble ou d’un arbre géant sans monter dessus ? Au soleil, tous les rayons arrivent parallèles : <strong>l’ombre du building et l’ombre d’un simple bâton de 1 m sont exactement dans la même proportion</strong>. Si l’ombre du building est 24 fois plus grande que celle du bâton, alors le building est 24 fois plus grand ! C’est le principe du théorème de <strong>Thalès</strong>.</p>
+      </div>
       <div data-bldg-svg></div>
 
       <div class="slider-group">
@@ -515,6 +773,7 @@ export function mountBuildingHack(container) {
         <input type="range" id="sim-bldg" min="10" max="90" step="1" value="${buildingShadow}" />
       </div>
       <div class="final-result-bar" style="padding-top:6px" data-bldg-res></div>
+      <div data-bldg-quiz></div>
     </div>
   `;
 
@@ -563,6 +822,36 @@ export function mountBuildingHack(container) {
   container.querySelector('#sim-stick').addEventListener('input', (e) => { stickShadow = Number(e.target.value); update(); });
   container.querySelector('#sim-bldg').addEventListener('input', (e) => { buildingShadow = Number(e.target.value); update(); });
   update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-bldg-quiz]'), 'À toi de tester · Building & Thalès', [
+    {
+      label: 'Concret facile',
+      question: 'Au soleil, un bâton de 1 m fait une ombre de 2 m. À côté, un immeuble fait une ombre de 40 m. Quelle est la hauteur de l’immeuble (en m) ?',
+      formula: 'Hauteur = Ombre immeuble ÷ Ombre bâton = 40 ÷ 2',
+      type: 'numeric',
+      expectedValue: 20,
+      hint: 'L’ombre fait 2 fois la hauteur réelle. Donc hauteur = 40 ÷ 2.',
+      praise: 'Exact ! 20 m de haut (environ 6-7 étages) sans même sortir un mètre. Un deuxième :'
+    },
+    {
+      label: 'Avec un arbre',
+      question: 'Plus tard dans la journée, le bâton de 1 m fait une ombre de 0,5 m (la moitié). Un grand chêne fait une ombre de 9 m. Quelle est sa hauteur (en m) ?',
+      type: 'numeric',
+      expectedValue: 18,
+      hint: 'Diviser par 0,5 c’est doubler ! 9 ÷ 0,5 = 9 × 2 = 18 m.',
+      praise: 'Bien joué ! 18 m. Et maintenant version équation de cours :'
+    },
+    {
+      label: 'Version cours (avec x)',
+      school: true,
+      question: 'Par Thalès, on obtient l’équation 2x = 30 (où x est la hauteur d’un bâtiment). Quelle est la valeur de x ?',
+      formula: '2x = 30  →  x = ?',
+      type: 'numeric',
+      expectedValue: 15,
+      hint: 'Pour isoler x, on divise des deux côtés par 2 : x = 30 ÷ 2.',
+      praise: 'Propre ! x = 15 m. Tu vois que Thalès mène directement à une petite équation toute simple.'
+    }
+  ]);
 }
 
 export function mountRoomHack(container) {
@@ -578,6 +867,11 @@ export function mountRoomHack(container) {
         <span class="mono muted" style="font-size:11.5px">Ruban LED vs Carreaux 50×50 cm</span>
       </div>
       <h3 class="hack-title">Refaire une chambre : ruban LED au mur (périmètre) &amp; carrelage au sol (aire)</h3>
+
+      <div class="story-intro">
+        <p>Si tu voulais acheter un <strong>grand ruban de LED qui fait tout le tour de ta chambre</strong>, tu devrais savoir combien de mètres de mur il y a autour : c’est exactement ça le <strong>périmètre</strong> (on additionne les 4 côtés).</p>
+        <p>Par contre, si tu devais <strong>changer les carreaux du sol</strong>, le tour ne suffit plus : tu dois connaître toute la surface par terre — c’est l’<strong>aire</strong> (<span class="mono">Longueur × largeur</span>) — et connaître la taille d’un carreau (ex. <span class="mono">0,5 m × 0,5 m</span> = 50 cm) pour savoir combien en acheter.</p>
+      </div>
 
       <div data-room-svg></div>
 
@@ -597,6 +891,7 @@ export function mountRoomHack(container) {
       </div>
 
       <div class="case-explain" data-room-explain></div>
+      <div data-room-quiz></div>
 
       <!-- Part 2: Weird-shaped room decomposition -->
       <div class="weird-room-box">
@@ -837,6 +1132,49 @@ export function mountRoomHack(container) {
 
   update();
   drawWeirdRoom();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-room-quiz]'), 'À toi de tester · Chambre & x', [
+    {
+      label: 'Ruban LED (Périmètre)',
+      question: 'Ta chambre mesure 5 m de long sur 4 m de large. Combien de mètres de ruban LED dois-tu acheter pour faire tout le tour ?',
+      formula: 'Périmètre = 5 + 4 + 5 + 4',
+      type: 'numeric',
+      expectedValue: 18,
+      hint: 'Additionne les 4 murs : 5 + 4 = 9 m pour deux murs, donc 9 × 2 = 18 m pour tout le tour.',
+      praise: 'Nickel ! Il faut 18 m de ruban LED. Maintenant on passe au carrelage du sol :'
+    },
+    {
+      label: 'Carreaux de 50 cm (Aire)',
+      question: 'Dans cette même chambre de 5 m × 4 m (= 20 m²), tu poses des carreaux de 50×50 cm (4 carreaux par m²). Combien de carreaux faut-il pour remplir tout le sol ?',
+      formula: 'Aire = 20 m²  ·  4 carreaux par m²',
+      type: 'numeric',
+      expectedValue: 80,
+      hint: 'Chaque m² prend 4 carreaux de 50×50 cm, donc 20 × 4 = 80 carreaux.',
+      praise: 'Bien joué ! 80 carreaux pour couvrir les 20 m². Maintenant, le même calcul en version exo d’école avec des x :'
+    },
+    {
+      label: 'Exo d’école (avec des x)',
+      school: true,
+      question: 'On ne connaît pas encore un bout du mur, on l’appelle x. La chambre mesure 4 m de large sur (x + 3) m de long. Développe son aire : 4(x + 3) :',
+      formula: 'Aire = 4(x + 3)',
+      type: 'poly',
+      expectedPoly: { a: 0, b: 4, c: 12 },
+      placeholder: 'Ex : 4x + 12',
+      hint: 'Distribue le 4 sur x (= 4x) puis sur +3 (= +12) → 4x + 12.',
+      praise: 'Bravo ! 4(x + 3) = 4x + 12 m². Tu viens de faire un vrai exo de 4e à partir de ta chambre !'
+    },
+    {
+      label: 'Bonus · Double distributivité',
+      school: true,
+      question: 'Un cran au-dessus : si la chambre fait (x + 2) m sur (x + 3) m, développe et réduis son aire (x + 2)(x + 3) :',
+      formula: 'Aire = (x + 2)(x + 3)',
+      type: 'poly',
+      expectedPoly: { a: 1, b: 5, c: 6 },
+      placeholder: 'Ex : x² + 5x + 6',
+      hint: '4 produits : x² + 3x + 2x + 6, puis regroupe les x (3x + 2x = 5x).',
+      praise: 'Franchement propre ! (x + 2)(x + 3) = x² + 5x + 6. Tu maîtrises la double distributivité !'
+    }
+  ]);
 }
 
 // ============================================================================
@@ -856,6 +1194,10 @@ export function mountInsulationHack(container) {
         <span class="mono muted" style="font-size:11.5px">1 plaque = 2,5m × 1,2m = 3 m²</span>
       </div>
       <h3 class="hack-title">Isoler les murs d’une grande chambre : combien de plaques acheter ?</h3>
+
+      <div class="story-intro">
+        <p>Dans une grande maison ou un château, les plafonds sont hauts et il faut parfois <strong>isoler tous les murs d’une chambre</strong> pour garder la chaleur. Ici, on ne couvre pas le sol mais les <strong>4 murs verticaux</strong> : imagine que tu les déplies à plat les uns à la suite des autres, ça forme un seul grand rectangle de <strong>Périmètre × Hauteur</strong> ! Il suffit ensuite de retirer les fenêtres et la porte, puis de diviser par la surface d’une plaque d’isolation (3 m²).</p>
+      </div>
 
       <div data-iso-svg></div>
 
@@ -879,6 +1221,7 @@ export function mountInsulationHack(container) {
       </div>
 
       <div class="case-explain" data-iso-explain></div>
+      <div data-iso-quiz></div>
     </div>
   `;
 
@@ -970,6 +1313,38 @@ export function mountInsulationHack(container) {
   container.querySelector('#iso-h').addEventListener('input', (e) => { h = Number(e.target.value); update(); });
   container.querySelector('#iso-open').addEventListener('input', (e) => { openings = Number(e.target.value); update(); });
   update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-iso-quiz]'), 'À toi de tester · Isolation des murs', [
+    {
+      label: 'Surface des 4 murs',
+      question: 'Une pièce a un périmètre de 20 m (tour des 4 murs) et une hauteur sous plafond de 3 m. Quelle est la surface brute des 4 murs (en m²) ?',
+      formula: 'Surface murs = Périmètre × Hauteur = 20 × 3',
+      type: 'numeric',
+      expectedValue: 60,
+      hint: 'Multiplie simplement le tour par la hauteur : 20 × 3 = 60 m².',
+      praise: 'Exact ! 60 m² de murs au total. Maintenant on enlève porte + fenêtres et on compte les plaques :'
+    },
+    {
+      label: 'Nombre de plaques',
+      question: 'On enlève 6 m² pour la porte et les fenêtres (il reste 54 m² à isoler). Chaque plaque couvre 3 m². Combien de plaques faut-il ?',
+      formula: '54 ÷ 3 = ?',
+      type: 'numeric',
+      expectedValue: 18,
+      hint: '54 ÷ 3 : 30 ÷ 3 = 10 et 24 ÷ 3 = 8, donc 10 + 8 = 18 plaques.',
+      praise: 'Bien joué ! 18 plaques (et on en prend 20 avec la marge). Maintenant version cours avec x :'
+    },
+    {
+      label: 'Version cours (avec x)',
+      school: true,
+      question: 'Si la hauteur vaut 3 m et le périmètre vaut (4x + 6) m, développe la surface des murs 3(4x + 6) :',
+      formula: 'Surface = 3(4x + 6)',
+      type: 'poly',
+      expectedPoly: { a: 0, b: 12, c: 18 },
+      placeholder: 'Ex : 12x + 18',
+      hint: 'Distribue le 3 sur 4x (= 12x) et sur +6 (= +18).',
+      praise: 'Impeccable ! 3(4x + 6) = 12x + 18 m². Tu as compris le geste.'
+    }
+  ]);
 }
 
 // ============================================================================
@@ -985,6 +1360,10 @@ export function mountEstateHack(container) {
         <span class="mono muted" style="font-size:11.5px">1 ha = 100m × 100m</span>
       </div>
       <h3 class="hack-title">Le parc d’un château : c’est quoi 1 ha, 10 ha et 1 km² ?</h3>
+
+      <div class="story-intro">
+        <p>On entend souvent qu’un terrain ou le parc d’un château fait « 10 hectares », mais ça représente quoi en vrai ? <strong>1 hectare (1 ha), c’est tout simplement un carré de 100 m sur 100 m</strong>, soit <strong>10 000 m²</strong>. Donc si un parc fait <strong>10 ha</strong>, ça fait 100 000 m². Et si un immense domaine mesurait <strong>1 km sur 1 km</strong> (1 000 m × 1 000 m), ça ferait <strong>100 hectares</strong> (= 1 million de m²) ! Bouge le curseur pour voir les carrés s’allumer :</p>
+      </div>
 
       <div class="preset-row" data-ha-presets>
         <button class="preset-pill" data-ha="1">1 ha</button>
@@ -1004,6 +1383,7 @@ export function mountEstateHack(container) {
       <div class="room-metrics" data-estate-metrics></div>
 
       <div class="case-explain" data-estate-explain></div>
+      <div data-estate-quiz></div>
     </div>
   `;
 
@@ -1100,6 +1480,36 @@ export function mountEstateHack(container) {
   });
   slider.addEventListener('input', (e) => { hectares = Number(e.target.value); update(); });
   update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-estate-quiz]'), 'À toi de tester · Hectares & km²', [
+    {
+      label: 'Comprendre 10 ha',
+      question: 'Un jardin de château mesure 500 m de long sur 200 m de large. Combien de m² fait-il au total ?',
+      formula: 'Aire = 500 × 200',
+      type: 'numeric',
+      expectedValue: 100000,
+      hint: '5 × 2 = 10, puis rajoute les quatre zéros → 100 000 m² (soit exactement 10 hectares !).',
+      praise: 'Exact ! 100 000 m², ce qui fait exactement 10 hectares. Maintenant son périmètre :'
+    },
+    {
+      label: 'Clôturer le jardin',
+      question: 'Pour clôturer ce même jardin de 500 m sur 200 m, quelle longueur totale de clôture (en m) faut-il ?',
+      formula: 'Périmètre = 2 × (500 + 200)',
+      type: 'numeric',
+      expectedValue: 1400,
+      hint: '500 + 200 = 700 m pour deux côtés, donc 700 × 2 = 1 400 m (1,4 km).',
+      praise: 'Bien vu ! 1 400 m de clôture. Et le dernier repère clé à retenir :'
+    },
+    {
+      label: 'Le repère 1 km²',
+      school: true,
+      question: 'Un carré de 1 km sur 1 km (= 1 km²) contient combien d’hectares au total ?',
+      type: 'numeric',
+      expectedValue: 100,
+      hint: '1 km = 1 000 m, soit 10 morceaux de 100 m en largeur et 10 en longueur : 10 × 10 = 100 ha !',
+      praise: 'Parfait ! 1 km² = 100 hectares (= 1 000 000 m²). Ce repère sert toute la vie !'
+    }
+  ]);
 }
 
 // ============================================================================
@@ -1117,6 +1527,10 @@ export function mountJumpHack(container) {
         <span class="mono muted" style="font-size:11.5px" data-jmp-feel></span>
       </div>
       <h3 class="hack-title">Shaper une bosse BMX / Dirt : pente en %, angle en ° &amp; brouettes de terre</h3>
+
+      <div class="story-intro">
+        <p>Quand tu construis une bosse en terre pour le BMX ou que tu vois un panneau « pente 10 % » sur une route, comment on calcule l’inclinaison ? <strong>La pente en %, c’est juste Hauteur ÷ Base (× 100)</strong> : si la bosse monte autant qu’elle avance (ex. 2 m de haut sur 2 m au sol), la pente fait <strong>100 %</strong>, ce qui correspond à un angle de <strong>45°</strong> ! Et pour savoir combien de terre pelleter, on calcule le <strong>volume du prisme triangulaire</strong>.</p>
+      </div>
 
       <div data-jmp-svg></div>
 
@@ -1136,6 +1550,7 @@ export function mountJumpHack(container) {
       </div>
 
       <div class="case-explain" data-jmp-explain></div>
+      <div data-jmp-quiz></div>
     </div>
   `;
 
@@ -1221,4 +1636,36 @@ export function mountJumpHack(container) {
   container.querySelector('#jmp-h').addEventListener('input', (e) => { height = Number(e.target.value); update(); });
   container.querySelector('#jmp-w').addEventListener('input', (e) => { width = Number(e.target.value); update(); });
   update();
+
+  mountGuidedMiniQuiz(container.querySelector('[data-jmp-quiz]'), 'À toi de tester · Bosse & Volume', [
+    {
+      label: 'Pente en %',
+      question: 'Une petite bosse monte de 1 m de haut sur 2 m de long au sol. Quelle est sa pente en % ?',
+      formula: 'Pente = (Hauteur ÷ Base) × 100 = (1 ÷ 2) × 100',
+      type: 'numeric',
+      expectedValue: 50,
+      hint: '1 ÷ 2 = 0,5, et 0,5 × 100 = 50 % (environ 26,6°).',
+      praise: 'Nickel ! Pente de 50 %. Maintenant le volume de terre pour la construire :'
+    },
+    {
+      label: 'Volume de terre',
+      question: 'Cette bosse (base 2 m, hauteur 1 m) fait 3 m de large. Quel volume de terre (en m³) faut-il ?',
+      formula: 'V = [(Base × Hauteur) ÷ 2] × Largeur',
+      type: 'numeric',
+      expectedValue: 3,
+      hint: 'Aire du triangle = (2 × 1) ÷ 2 = 1 m². Puis × 3 m de large = 3 m³ (≈ 30 brouettes !).',
+      praise: 'Top ! 3 m³ de terre. Dernier mini-défi version cours avec x :'
+    },
+    {
+      label: 'Version cours (avec x)',
+      school: true,
+      question: 'Si la base vaut 4 m, la hauteur vaut (x − 1) m et la largeur 1 m, l’aire du triangle vaut 2(x − 1). Développe 2(x − 1) :',
+      formula: '2(x − 1)',
+      type: 'poly',
+      expectedPoly: { a: 0, b: 2, c: -2 },
+      placeholder: 'Ex : 2x - 2',
+      hint: 'Distribue 2 sur x (= 2x) et sur −1 (= −2).',
+      praise: 'Parfait ! 2(x − 1) = 2x − 2. Tu gères les signes négatifs sans trembler !'
+    }
+  ]);
 }

@@ -1756,3 +1756,167 @@ button {
   flex-direction: column;
   gap: 10px;
 }
+
+/* Spoken Story Intro before each Simulator */
+.story-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.025);
+  border-left: 2.5px solid var(--accent-light);
+  border-radius: 0 11px 11px 0;
+  padding: 10px 12px;
+}
+
+.story-intro p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: #DCE1EA;
+}
+
+.story-intro strong {
+  color: var(--text);
+}
+
+/* 3-Step Guided Mini-Quiz under each Real-World Case */
+.mini-quiz {
+  margin-top: 4px;
+  background: #0F1219;
+  border: 1px solid rgba(59, 130, 246, 0.32);
+  border-radius: 14px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mini-quiz.done-box {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.07);
+}
+
+.mq-done-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: #4ADE80;
+}
+
+.mq-done-text {
+  margin: 0;
+  font-size: 13.5px;
+  color: #DCFCE7;
+}
+
+.mq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mq-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-light);
+}
+
+.mq-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.mq-dot {
+  width: 16px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg-card-2);
+}
+
+.mq-dot.done { background: var(--green); }
+.mq-dot.current { background: var(--accent-light); }
+
+.mq-step-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--cyan);
+}
+
+.mq-step-badge.is-school {
+  background: rgba(168, 85, 247, 0.18);
+  color: #D8B4FE;
+}
+
+.mq-question {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.mq-formula {
+  background: #151923;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-light);
+  text-align: center;
+}
+
+.mq-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.mq-input {
+  flex: 1;
+  min-width: 0;
+  background: #0B0C0F;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+}
+
+.mq-input:focus {
+  border-color: var(--accent);
+}
+
+.mq-submit {
+  flex-shrink: 0;
+  padding: 0 15px;
+}
+
+.mq-quick-keys {
+  display: flex;
+  gap: 6px;
+}
+
+.mq-key {
+  flex: 1;
+  min-height: 34px;
+  border-radius: 8px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.mq-help-row {
+  display: flex;
+  justify-content: flex-start;
+}
