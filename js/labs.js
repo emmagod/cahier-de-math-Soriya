@@ -298,7 +298,31 @@ function mountTriangleLab(container) {
   let base = 4.0;
   let height = 3.0;
 
-  function draw() {
+  container.innerHTML = `
+    <div class="lab-card">
+      <div class="ramp-feel-badge" data-tri-badge></div>
+      <div data-tri-svg></div>
+
+      <div class="slider-group">
+        <label><span>Côté adjacent</span><strong class="mono txt-cyan" data-tri-base></strong></label>
+        <input type="range" id="ramp-base" min="1" max="8" step="0.1" value="${base}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Côté opposé</span><strong class="mono" style="color:#C084FC" data-tri-height></strong></label>
+        <input type="range" id="ramp-height" min="0.5" max="5" step="0.1" value="${height}" />
+      </div>
+
+      <div class="formula-grid" data-tri-formulas></div>
+    </div>
+  `;
+
+  const badgeEl = container.querySelector('[data-tri-badge]');
+  const svgHost = container.querySelector('[data-tri-svg]');
+  const baseOut = container.querySelector('[data-tri-base]');
+  const heightOut = container.querySelector('[data-tri-height]');
+  const formulasEl = container.querySelector('[data-tri-formulas]');
+
+  function update() {
     const hyp = Math.hypot(base, height);
     const angleRad = Math.atan2(height, base);
     const angleDeg = (angleRad * 180) / Math.PI;
@@ -313,49 +337,38 @@ function mountTriangleLab(container) {
     const x0 = 45, y0 = 158;
     const x1 = x0 + pxW, y1 = y0 - pxH;
 
-    container.innerHTML = `
-      <div class="lab-card">
-        <div class="ramp-feel-badge">
-          Angle <span class="mono txt-accent">${angleDeg.toFixed(1)}°</span> · Pente <span class="mono">${slopePct}%</span>
-        </div>
+    badgeEl.innerHTML = `Angle <span class="mono txt-accent">${angleDeg.toFixed(1)}°</span> · Pente <span class="mono">${slopePct}%</span>`;
+    baseOut.textContent = base.toFixed(1);
+    heightOut.textContent = height.toFixed(1);
 
-        <svg class="lab-svg" viewBox="0 0 320 190">
-          <line x1="15" y1="${y0}" x2="305" y2="${y0}" stroke="#2A2F3A" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <polygon points="${x0},${y0} ${x1},${y0} ${x1},${y1}" fill="#3B82F6" fill-opacity="0.14" stroke="#60A5FA" stroke-width="2.5" stroke-linejoin="round"/>
-          <polyline points="${x1 - 12},${y0} ${x1 - 12},${y0 - 12} ${x1},${y0 - 12}" fill="none" stroke="#949BA8" stroke-width="1.5"/>
-          <path d="M ${x0 + 28} ${y0} A 28 28 0 0 0 ${x0 + 28 * Math.cos(angleRad)} ${y0 - 28 * Math.sin(angleRad)}" fill="none" stroke="#22C55E" stroke-width="2"/>
-          <text x="${x0 + 35}" y="${y0 - 8}" fill="#4ADE80" font-size="12" font-family="JetBrains Mono" font-weight="700">${angleDeg.toFixed(0)}°</text>
-          <text x="${(x0 + x1) / 2}" y="${y0 + 18}" text-anchor="middle" fill="#38BDF8" font-size="11.5" font-family="JetBrains Mono">Adj = ${base.toFixed(1)}</text>
-          <text x="${x1 + 8}" y="${(y0 + y1) / 2 + 4}" fill="#C084FC" font-size="11.5" font-family="JetBrains Mono">Opp = ${height.toFixed(1)}</text>
-          <text x="${(x0 + x1) / 2 - 24}" y="${(y0 + y1) / 2 - 14}" text-anchor="middle" fill="#F4F4F6" font-size="12.5" font-family="JetBrains Mono" font-weight="700">Hyp = ${hyp.toFixed(2)}</text>
-        </svg>
-
-        <div class="slider-group">
-          <label><span>Côté adjacent</span><strong class="mono txt-cyan">${base.toFixed(1)}</strong></label>
-          <input type="range" id="ramp-base" min="1" max="8" step="0.5" value="${base}" />
-        </div>
-        <div class="slider-group">
-          <label><span>Côté opposé</span><strong class="mono" style="color:#C084FC">${height.toFixed(1)}</strong></label>
-          <input type="range" id="ramp-height" min="0.5" max="5" step="0.5" value="${height}" />
-        </div>
-
-        <div class="formula-grid">
-          <div class="formula-box">
-            <div class="f-title">Pythagore</div>
-            <div class="mono f-val">√(${base.toFixed(1)}² + ${height.toFixed(1)}²) = <strong>${hyp.toFixed(2)}</strong></div>
-          </div>
-          <div class="formula-box">
-            <div class="f-title">Trigonométrie (SOH-CAH-TOA)</div>
-            <div class="mono f-val">sin = ${sinA.toFixed(2)} · cos = ${cosA.toFixed(2)} · tan = ${tanA.toFixed(2)}</div>
-          </div>
-        </div>
-      </div>
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 190">
+        <line x1="15" y1="${y0}" x2="305" y2="${y0}" stroke="#2A2F3A" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <polygon points="${x0},${y0} ${x1},${y0} ${x1},${y1}" fill="#3B82F6" fill-opacity="0.14" stroke="#60A5FA" stroke-width="2.5" stroke-linejoin="round"/>
+        <polyline points="${x1 - 12},${y0} ${x1 - 12},${y0 - 12} ${x1},${y0 - 12}" fill="none" stroke="#949BA8" stroke-width="1.5"/>
+        <path d="M ${x0 + 28} ${y0} A 28 28 0 0 0 ${x0 + 28 * Math.cos(angleRad)} ${y0 - 28 * Math.sin(angleRad)}" fill="none" stroke="#22C55E" stroke-width="2"/>
+        <text x="${x0 + 35}" y="${y0 - 8}" fill="#4ADE80" font-size="12" font-family="JetBrains Mono" font-weight="700">${angleDeg.toFixed(0)}°</text>
+        <text x="${(x0 + x1) / 2}" y="${y0 + 18}" text-anchor="middle" fill="#38BDF8" font-size="11.5" font-family="JetBrains Mono">Adj = ${base.toFixed(1)}</text>
+        <text x="${x1 + 8}" y="${(y0 + y1) / 2 + 4}" fill="#C084FC" font-size="11.5" font-family="JetBrains Mono">Opp = ${height.toFixed(1)}</text>
+        <text x="${(x0 + x1) / 2 - 24}" y="${(y0 + y1) / 2 - 14}" text-anchor="middle" fill="#F4F4F6" font-size="12.5" font-family="JetBrains Mono" font-weight="700">Hyp = ${hyp.toFixed(2)}</text>
+      </svg>
     `;
 
-    container.querySelector('#ramp-base').addEventListener('input', (e) => { base = Number(e.target.value); draw(); });
-    container.querySelector('#ramp-height').addEventListener('input', (e) => { height = Number(e.target.value); draw(); });
+    formulasEl.innerHTML = `
+      <div class="formula-box">
+        <div class="f-title">Pythagore</div>
+        <div class="mono f-val">√(${base.toFixed(1)}² + ${height.toFixed(1)}²) = <strong>${hyp.toFixed(2)}</strong></div>
+      </div>
+      <div class="formula-box">
+        <div class="f-title">Trigonométrie (SOH-CAH-TOA)</div>
+        <div class="mono f-val">sin = ${sinA.toFixed(2)} · cos = ${cosA.toFixed(2)} · tan = ${tanA.toFixed(2)}</div>
+      </div>
+    `;
   }
-  draw();
+
+  container.querySelector('#ramp-base').addEventListener('input', (e) => { base = Number(e.target.value); update(); });
+  container.querySelector('#ramp-height').addEventListener('input', (e) => { height = Number(e.target.value); update(); });
+  update();
 }
 
 // ============================================================================
@@ -454,58 +467,69 @@ function mountBalanceLab(container) {
 function mountFunctionsLab(container) {
   let a = 5, b = 20, xTest = 4;
 
-  function draw() {
+  container.innerHTML = `
+    <div class="lab-card">
+      <div class="func-header-pill mono" data-fn-head></div>
+      <div data-fn-svg></div>
+
+      <div class="slider-group">
+        <label><span>Coefficient directeur <strong class="mono">a</strong> (pente)</span><strong class="mono txt-accent" data-fn-a></strong></label>
+        <input type="range" id="fn-a" min="1" max="10" step="1" value="${a}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Ordonnée à l’origine <strong class="mono">b</strong></span><strong class="mono txt-cyan" data-fn-b></strong></label>
+        <input type="range" id="fn-b" min="0" max="40" step="1" value="${b}" />
+      </div>
+      <div class="slider-group">
+        <label><span>Valeur de <strong class="mono">x</strong></span><strong class="mono txt-green" data-fn-x></strong></label>
+        <input type="range" id="fn-x" min="0" max="10" step="0.5" value="${xTest}" />
+      </div>
+    </div>
+  `;
+
+  const headEl = container.querySelector('[data-fn-head]');
+  const svgHost = container.querySelector('[data-fn-svg]');
+  const aOut = container.querySelector('[data-fn-a]');
+  const bOut = container.querySelector('[data-fn-b]');
+  const xOut = container.querySelector('[data-fn-x]');
+
+  function update() {
     const yTest = a * xTest + b;
     const padL = 40, padR = 16, padT = 18, padB = 30;
     const W = 320 - padL - padR, H = 200 - padT - padB;
     const toX = (x) => padL + (x / 10) * W;
     const toY = (y) => padT + H - (Math.max(0, Math.min(100, y)) / 100) * H;
 
-    container.innerHTML = `
-      <div class="lab-card">
-        <div class="func-header-pill mono">
-          f(x) = <span class="txt-accent">${a}</span>x + <span class="txt-cyan">${b}</span>
-          &nbsp;→&nbsp; f(${xTest}) = <strong class="txt-green">${yTest}</strong>
-        </div>
+    headEl.innerHTML = `f(x) = <span class="txt-accent">${a}</span>x + <span class="txt-cyan">${b}</span> &nbsp;→&nbsp; f(${xTest}) = <strong class="txt-green">${yTest}</strong>`;
+    aOut.textContent = String(a);
+    bOut.textContent = String(b);
+    xOut.textContent = String(xTest);
 
-        <svg class="lab-svg" viewBox="0 0 320 200">
-          ${[0, 25, 50, 75, 100].map((gy) => `
-            <line x1="${padL}" y1="${toY(gy)}" x2="${padL + W}" y2="${toY(gy)}" stroke="#1F2430" stroke-width="1"/>
-            <text x="${padL - 6}" y="${toY(gy) + 4}" text-anchor="end" fill="#6B7280" font-size="10" font-family="JetBrains Mono">${gy}</text>
-          `).join('')}
-          ${[0, 2, 4, 6, 8, 10].map((gx) => `
-            <line x1="${toX(gx)}" y1="${padT}" x2="${toX(gx)}" y2="${padT + H}" stroke="#1F2430" stroke-width="1"/>
-            <text x="${toX(gx)}" y="${padT + H + 15}" text-anchor="middle" fill="#6B7280" font-size="10" font-family="JetBrains Mono">${gx}</text>
-          `).join('')}
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="#6B7280" stroke-width="1.5"/>
-          <line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="#6B7280" stroke-width="1.5"/>
-          <line x1="${toX(0)}" y1="${toY(b)}" x2="${toX(10)}" y2="${toY(a * 10 + b)}" stroke="#60A5FA" stroke-width="2.8" stroke-linecap="round"/>
-          <circle cx="${toX(0)}" cy="${toY(b)}" r="4.5" fill="#38BDF8"/>
-          <line x1="${toX(xTest)}" y1="${padT + H}" x2="${toX(xTest)}" y2="${toY(yTest)}" stroke="#22C55E" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <line x1="${padL}" y1="${toY(yTest)}" x2="${toX(xTest)}" y2="${toY(yTest)}" stroke="#22C55E" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <circle cx="${toX(xTest)}" cy="${toY(yTest)}" r="5.5" fill="#22C55E" stroke="#0B0C0F" stroke-width="2"/>
-        </svg>
-
-        <div class="slider-group">
-          <label><span>Coefficient directeur <strong class="mono">a</strong> (pente)</span><strong class="mono txt-accent">${a}</strong></label>
-          <input type="range" id="fn-a" min="1" max="10" step="1" value="${a}" />
-        </div>
-        <div class="slider-group">
-          <label><span>Ordonnée à l’origine <strong class="mono">b</strong></span><strong class="mono txt-cyan">${b}</strong></label>
-          <input type="range" id="fn-b" min="0" max="40" step="5" value="${b}" />
-        </div>
-        <div class="slider-group">
-          <label><span>Valeur de <strong class="mono">x</strong></span><strong class="mono txt-green">${xTest}</strong></label>
-          <input type="range" id="fn-x" min="0" max="10" step="1" value="${xTest}" />
-        </div>
-      </div>
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 200">
+        ${[0, 25, 50, 75, 100].map((gy) => `
+          <line x1="${padL}" y1="${toY(gy)}" x2="${padL + W}" y2="${toY(gy)}" stroke="#1F2430" stroke-width="1"/>
+          <text x="${padL - 6}" y="${toY(gy) + 4}" text-anchor="end" fill="#6B7280" font-size="10" font-family="JetBrains Mono">${gy}</text>
+        `).join('')}
+        ${[0, 2, 4, 6, 8, 10].map((gx) => `
+          <line x1="${toX(gx)}" y1="${padT}" x2="${toX(gx)}" y2="${padT + H}" stroke="#1F2430" stroke-width="1"/>
+          <text x="${toX(gx)}" y="${padT + H + 15}" text-anchor="middle" fill="#6B7280" font-size="10" font-family="JetBrains Mono">${gx}</text>
+        `).join('')}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="#6B7280" stroke-width="1.5"/>
+        <line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="#6B7280" stroke-width="1.5"/>
+        <line x1="${toX(0)}" y1="${toY(b)}" x2="${toX(10)}" y2="${toY(a * 10 + b)}" stroke="#60A5FA" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="${toX(0)}" cy="${toY(b)}" r="4.5" fill="#38BDF8"/>
+        <line x1="${toX(xTest)}" y1="${padT + H}" x2="${toX(xTest)}" y2="${toY(yTest)}" stroke="#22C55E" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="${padL}" y1="${toY(yTest)}" x2="${toX(xTest)}" y2="${toY(yTest)}" stroke="#22C55E" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="${toX(xTest)}" cy="${toY(yTest)}" r="5.5" fill="#22C55E" stroke="#0B0C0F" stroke-width="2"/>
+      </svg>
     `;
-
-    container.querySelector('#fn-a').addEventListener('input', (e) => { a = Number(e.target.value); draw(); });
-    container.querySelector('#fn-b').addEventListener('input', (e) => { b = Number(e.target.value); draw(); });
-    container.querySelector('#fn-x').addEventListener('input', (e) => { xTest = Number(e.target.value); draw(); });
   }
-  draw();
+
+  container.querySelector('#fn-a').addEventListener('input', (e) => { a = Number(e.target.value); update(); });
+  container.querySelector('#fn-b').addEventListener('input', (e) => { b = Number(e.target.value); update(); });
+  container.querySelector('#fn-x').addEventListener('input', (e) => { xTest = Number(e.target.value); update(); });
+  update();
 }
 
 export function renderExerciseDiagram(diag) {
