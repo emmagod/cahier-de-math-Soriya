@@ -244,15 +244,33 @@ export function renderChapterDetailView(container, chapterId, state, actions) {
 export function renderFichesView(container, activeFicheId, actions) {
   const currentId = activeFicheId || 'hacks';
 
+  const shortNames = {
+    algebre: '01 Algèbre',
+    nombres: '02 Nombres',
+    equations: '03 Équations',
+    fonctions: '04 Fonctions',
+    geometrie: '05 Géométrie & Trigo',
+    espace: '06 Volumes',
+    stats: '07 Stats & Probas'
+  };
+
   const tabsHtml = `
-    <div class="preset-row">
-      <button class="preset-pill ${currentId === 'hacks' ? 'active' : ''}" data-fiche-tab="hacks">★ Hacks &amp; Vraie vie</button>
-      <button class="preset-pill ${currentId === 'bases' ? 'active' : ''}" data-fiche-tab="bases">00 · Les Bases</button>
-      ${CHAPTERS.map((c) => `
-        <button class="preset-pill ${c.id === currentId ? 'active' : ''}" data-fiche-tab="${c.id}">
-          ${c.num} · ${c.name}
+    <div class="fiches-nav">
+      <div class="fiches-primary-tabs">
+        <button type="button" class="fp-tab ${currentId === 'hacks' ? 'active' : ''}" data-fiche-tab="hacks">
+          ★ Cas concrets <span class="fp-count">10</span>
         </button>
-      `).join('')}
+        <button type="button" class="fp-tab ${currentId === 'bases' ? 'active' : ''}" data-fiche-tab="bases">
+          00 · Les Bases
+        </button>
+      </div>
+      <div class="fiches-chapter-pills">
+        ${CHAPTERS.map((c) => `
+          <button type="button" class="fc-pill ${c.id === currentId ? 'active' : ''}" data-fiche-tab="${c.id}">
+            ${shortNames[c.id] || `${c.num} ${c.name}`}
+          </button>
+        `).join('')}
+      </div>
     </div>
   `;
 
@@ -763,9 +781,9 @@ export function renderLabsView(container, activeLabId, actions) {
       <span class="muted" style="font-size:12px">Voir comment ça réagit</span>
     </div>
 
-    <div class="preset-row">
+    <div class="labs-tab-grid">
       ${LAB_LIST.map((l) => `
-        <button class="preset-pill ${l.id === currentId ? 'active' : ''}" data-lab-tab="${l.id}">
+        <button type="button" class="lab-nav-btn ${l.id === currentId ? 'active' : ''}" data-lab-tab="${l.id}">
           ${l.title}
         </button>
       `).join('')}
