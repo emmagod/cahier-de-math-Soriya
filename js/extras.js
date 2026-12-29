@@ -155,14 +155,15 @@ export const BASES_MODULES = [
   },
   {
     num: 'B6',
-    title: 'Périmètre (m) vs Aire (m²) vs Volume (m³) — Exemple d’une chambre',
-    summary: 'La confusion n°1 au collège, réglée définitivement avec une chambre de 4 m sur 3 m (hauteur 2,5 m) :',
+    title: 'Périmètre (Ruban LED) vs Aire (Carreaux) vs Volume (Air)',
+    summary: 'La confusion n°1 au collège, réglée définitivement avec une chambre de 4 m sur 3,5 m (hauteur 2,5 m) :',
     points: [
-      'Périmètre (en m) = la longueur des PLINTHES qui font le tour des murs → 4 + 3 + 4 + 3 = 14 m.',
-      'Aire (en m²) = la surface de PARQUET / SOL à recouvrir → 4 × 3 = 12 m².',
-      'Volume (en m³) = tout l’AIR contenu dans la pièce → 4 × 3 × 2,5 = 30 m³ (soit 30 000 litres !).'
+      'Périmètre (en m) = le RUBAN LED qui fait tout le TOUR des murs → 4 + 3,5 + 4 + 3,5 = 15 m à acheter.',
+      'Aire (en m²) = la SURFACE du sol à carreler → 4 × 3,5 = 14 m². Avec des carreaux de 50×50 cm (0,25 m² chacun, soit 4 carreaux par m²), il faut 14 × 4 = 56 carreaux !',
+      'Volume (en m³) = tout l’AIR contenu dans la pièce → 4 × 3,5 × 2,5 = 35 m³ (35 000 litres).',
+      'Forme bizarre (pièce en L, coin en biais) ? On la découpe en formes simples (rectangle + carré + triangle) et on additionne leurs aires !'
     ],
-    example: 'Tour = m (on additionne) · Surface = m² (2 dimensions) · Espace = m³ (3 dimensions).'
+    example: 'Tour (Ruban LED) = m · Sol (Carreaux) = m² · Air (Volume) = m³.'
   },
   {
     num: 'B7',
@@ -568,34 +569,165 @@ export function mountRoomHack(container) {
   let L = 4.0;
   let l = 3.5;
   let h = 2.5;
+  let showSplit = true;
 
   container.innerHTML = `
     <div class="hack-sim-box">
-      <div style="display:flex; justify-content:space-between; align-items:center">
-        <span class="hack-tag">Cas concret #5 · m, m², m³</span>
-        <span class="mono muted" style="font-size:11.5px">Espace d’une pièce</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px">
+        <span class="hack-tag">Cas concret #5 · Périmètre vs Aire</span>
+        <span class="mono muted" style="font-size:11.5px">Ruban LED vs Carreaux 50×50 cm</span>
       </div>
-      <h3 class="hack-title">Calculer sa chambre : plinthes, sol, volume d’air &amp; diagonale</h3>
+      <h3 class="hack-title">Refaire une chambre : ruban LED au mur (périmètre) &amp; carrelage au sol (aire)</h3>
+
+      <div data-room-svg></div>
+
       <div class="room-metrics" data-room-metrics></div>
+
       <div class="slider-group">
-        <label><span>Longueur L</span><strong class="mono" data-rm-L></strong></label>
-        <input type="range" id="rm-L" min="2" max="8" step="0.1" value="${L}" />
+        <label><span>Longueur de la chambre (L)</span><strong class="mono" data-rm-length></strong></label>
+        <input type="range" id="rm-L" min="2" max="7" step="0.5" value="${L}" />
       </div>
       <div class="slider-group">
-        <label><span>Largeur l</span><strong class="mono" data-rm-l></strong></label>
-        <input type="range" id="rm-l" min="2" max="6" step="0.1" value="${l}" />
+        <label><span>Largeur de la chambre (l)</span><strong class="mono" data-rm-width></strong></label>
+        <input type="range" id="rm-l" min="2" max="5.5" step="0.5" value="${l}" />
       </div>
       <div class="slider-group">
-        <label><span>Hauteur plafond h</span><strong class="mono" data-rm-h></strong></label>
+        <label><span>Hauteur sous plafond (h, pour le volume d’air)</span><strong class="mono" data-rm-height></strong></label>
         <input type="range" id="rm-h" min="2" max="4" step="0.1" value="${h}" />
+      </div>
+
+      <div class="case-explain" data-room-explain></div>
+
+      <!-- Part 2: Weird-shaped room decomposition -->
+      <div class="weird-room-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap">
+          <div>
+            <div class="prof-section-lbl" style="margin-bottom:2px">Et si la pièce de la maison a une forme bizarre ?</div>
+            <div style="font-size:13px; color:var(--text-dim)">On la découpe en formes simples qu’on sait calculer !</div>
+          </div>
+          <button type="button" class="btn-chip active" id="btn-toggle-split">Découpage visible ✓</button>
+        </div>
+
+        <div data-weird-svg></div>
+
+        <div class="case-explain" style="margin-top:2px">
+          <div><strong>Méthode en 3 morceaux :</strong></div>
+          <div>1. <span class="txt-accent"><strong>Grand rectangle</strong></span> (<span class="mono">L × l</span>) = <span class="mono">5 × 4 = <strong>20 m²</strong></span></div>
+          <div>2. <span class="txt-cyan"><strong>Carré (alcôve)</strong></span> (<span class="mono">c × c</span>) = <span class="mono">2 × 2 = <strong>4 m²</strong></span></div>
+          <div>3. <span class="txt-green"><strong>Triangle (coin en biais)</strong></span> (<span class="mono">(base × h) ÷ 2</span>) = <span class="mono">(2 × 3) ÷ 2 = <strong>3 m²</strong></span></div>
+          <div style="border-top:1px solid var(--border); padding-top:6px">
+            <strong>Total sol :</strong> <span class="mono">20 + 4 + 3 = <strong class="txt-green">27 m²</strong></span> → soit <span class="mono">27 × 4 = <strong>108 carreaux</strong></span> de 50×50 cm (<strong>119</strong> avec +10 % de marge) !
+          </div>
+          <div>
+            <strong>Et pour le ruban LED (périmètre) ?</strong> On additionne UNIQUEMENT les murs du <strong>tour extérieur</strong> (jamais les pointillés de découpe à l’intérieur !).
+          </div>
+        </div>
+
+        <div class="recap-table-wrap">
+          <div class="recap-table-title">Les 4 formules d’aires à garder en tête</div>
+          <table class="recap-table">
+            <thead><tr><th>Forme</th><th>Formule d’aire</th><th>Périmètre (tour)</th></tr></thead>
+            <tbody>
+              <tr><td>Carré (côté c)</td><td class="mono">c × c = c²</td><td class="mono">4 × c</td></tr>
+              <tr><td>Rectangle (L, l)</td><td class="mono">L × l</td><td class="mono">2 × (L + l)</td></tr>
+              <tr><td>Triangle (b, h)</td><td class="mono">(b × h) ÷ 2</td><td>Somme des 3 côtés</td></tr>
+              <tr><td>Disque (rayon r)</td><td class="mono">π × r²</td><td class="mono">2 × π × r</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   `;
 
+  const svgHost = container.querySelector('[data-room-svg]');
   const metricsEl = container.querySelector('[data-room-metrics]');
-  const lOut = container.querySelector('[data-rm-L]');
-  const wOut = container.querySelector('[data-rm-l]');
-  const hOut = container.querySelector('[data-rm-h]');
+  const explainEl = container.querySelector('[data-room-explain]');
+  const weirdSvgHost = container.querySelector('[data-weird-svg]');
+  const splitBtn = container.querySelector('#btn-toggle-split');
+  const lOut = container.querySelector('[data-rm-length]');
+  const wOut = container.querySelector('[data-rm-width]');
+  const hOut = container.querySelector('[data-rm-height]');
+
+  function drawWeirdRoom() {
+    splitBtn.classList.toggle('active', showSplit);
+    splitBtn.textContent = showSplit ? 'Découpage visible ✓' : 'Afficher le découpage';
+
+    // House floor plan:
+    // Main rectangle: x=36..176 (5m -> 140px, 28px/m), y=34..146 (4m -> 112px)
+    // Top-right alcove square: x=176..232 (2m -> 56px), y=34..90 (2m -> 56px)
+    // Right slanted triangle: (176,90) -> (232,90) -> (176,146)... wait let's make triangle base 2m (56px) x height 3m (84px) cleanly!
+    // Scale 26px = 1m:
+    // Main rect (5m x 4m): x=32..162 (130px), y=28..132 (104px)
+    // Alcove square (2m x 2m): x=162..214 (52px), y=28..80 (52px)
+    // Right triangle (base 2m=52px horizontal at y=132, or attached to right of rect?):
+    // Actually: attach triangle to the right bottom from (162, 80) -> (214, 80) -> (240, 132) -> (162, 132)?
+    // Even cleaner! Exact 3 pieces with zero weirdness:
+    // 1. Main rect (5m x 4m): x=36..166 (130px), y=28..132 (104px)
+    // 2. Square alcove (2m x 2m) sticking out top-right: x=166..218 (52px), y=28..80 (52px)
+    // 3. Triangle bay-window (base 2m x height 3m) sticking out right-bottom? If height is 2m (52px) from y=80 to y=132, base 3m (78px) from x=166 to x=244: (166,80) -> (244,132) -> (166,132)! Wait: (218,80) is at y=80 so it shares the horizontal edge!
+    // Let's make the outer polygon SUPER clean (no self-overlap!):
+    //  Main rect (5m x 4m): (34, 28) -> (164, 28) -> (164, 132) -> (34, 132)
+    //  Square alcove (2m x 2m): (164, 28) -> (216, 28) -> (216, 80) -> (164, 80)
+    //  Triangle corner (base 3m=78px, height 2m=52px): (164, 80) -> (242, 132) -> (164, 132) — wait (216,80) connects smoothly if triangle starts at (216,80) or if square is (2m x 2m) on top of rect!
+    // YES! Put square (2m x 2m) on top-right (164..216, 28..80), and triangle (base 2m=52px, height 3m=78px) on the LEFT or RIGHT!
+    // Look how clean this polygon is (scale 24px/m):
+    //  - Grand rectangle (5m × 4m): x=34..154 (120px), y=34..130 (96px)
+    //  - Carré alcôve (2m × 2m): x=154..202 (48px), y=34..82 (48px)
+    //  - Triangle baie vitrée (base 2m=48px × hauteur 3m=72px): (202, 58) -> (274, 130)? No, put triangle on the RIGHT of the square/rect: vertices (202,82) -> (274,130) -> (154,130)? Better:
+    //  - Triangle (base 2m=48px vertical on y=82..130, height 3m=72px horizontal x=154..226): (154,82) -> (226,130) -> (154,130) — wait (202,82) sticks out above! So make the outer wall go:
+    //    (34,34) -> (202,34) -> (202,82) -> (154,82)? No, even cleaner:
+    //    Put the Triangle (2m × 3m) sticking out to the RIGHT from (202, 82) down to (202, 130)? Wait:
+    //    1. Grand rectangle (5m × 4m): x=40..160 (120px), y=30..126 (96px)
+    //    2. Carré (2m × 2m) collé en haut à droite: x=160..208 (48px), y=30..78 (48px)
+    //    3. Triangle (hauteur 3m=72px en bas, base 2m=48px verticale): collé en bas à droite: (160,78) → (232,126) → (160,126) — non, (208,78) passe au-dessus.
+    //    SOLUTION ULTRA-PROPRE :
+    //    - Grand rectangle (5m × 4m): x=70..190 (120px), y=30..126 (96px)
+    //    - Carré (2m × 2m) collé à DROITE (en bas): x=190..238 (48px), y=78..126 (48px)
+    //    - Triangle (base 2m=48px horizontale × hauteur 3m=72px verticale) collé à GAUCHE: (70,54) → (70,126) → (22,126) !
+    //    Vérifions le contour extérieur :
+    //    (22,126) -> (70,54) -> (70,30) -> (190,30) -> (190,78) -> (238,78) -> (238,126) -> (22,126) !
+    //    Zéro chevauchement, 100% lisible, ressemblant exactement à un vrai plan de maison avec véranda en biais + alcôve !
+
+    weirdSvgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 310 156" aria-label="Pièce de forme bizarre découpée en triangle, rectangle et carré">
+        ${showSplit ? `
+          <!-- Piece 3: Triangle (2m x 3m = 3 m²) -->
+          <polygon points="36,126 84,54 84,126" fill="#22C55E" fill-opacity="0.22" stroke="#4ADE80" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <!-- Piece 1: Grand Rectangle (5m x 4m = 20 m²) -->
+          <rect x="84" y="30" width="120" height="96" fill="#3B82F6" fill-opacity="0.2" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <!-- Piece 2: Carré alcôve (2m x 2m = 4 m²) -->
+          <rect x="204" y="78" width="48" height="48" fill="#38BDF8" fill-opacity="0.22" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 3"/>
+        ` : `
+          <polygon points="36,126 84,54 84,30 204,30 204,78 252,78 252,126" fill="#3B82F6" fill-opacity="0.14"/>
+        `}
+        <!-- Outer LED Perimeter outline -->
+        <polygon points="36,126 84,54 84,30 204,30 204,78 252,78 252,126" fill="none" stroke="#F4F4F6" stroke-width="2.5" stroke-linejoin="round"/>
+
+        <!-- Outer wall dimensions -->
+        <text x="144" y="21" text-anchor="middle" fill="#949BA8" font-size="10.5" font-family="JetBrains Mono">5 m</text>
+        <text x="228" y="71" text-anchor="middle" fill="#38BDF8" font-size="10" font-family="JetBrains Mono">2 m</text>
+        <text x="260" y="106" fill="#38BDF8" font-size="10" font-family="JetBrains Mono">2 m</text>
+        <text x="60" y="142" text-anchor="middle" fill="#4ADE80" font-size="10" font-family="JetBrains Mono">2 m</text>
+        <text x="144" y="142" text-anchor="middle" fill="#949BA8" font-size="10" font-family="JetBrains Mono">5 m</text>
+        <text x="228" y="142" text-anchor="middle" fill="#38BDF8" font-size="10" font-family="JetBrains Mono">2 m</text>
+
+        ${showSplit ? `
+          <text x="144" y="76" text-anchor="middle" fill="#93C5FD" font-size="12" font-family="JetBrains Mono" font-weight="700">Rectangle</text>
+          <text x="144" y="92" text-anchor="middle" fill="#F4F4F6" font-size="11.5" font-family="JetBrains Mono" font-weight="700">5×4 = 20 m²</text>
+
+          <text x="228" y="100" text-anchor="middle" fill="#7DD3FC" font-size="10" font-family="JetBrains Mono" font-weight="700">Carré</text>
+          <text x="228" y="114" text-anchor="middle" fill="#F4F4F6" font-size="10.5" font-family="JetBrains Mono" font-weight="700">4 m²</text>
+
+          <text x="66" y="104" text-anchor="middle" fill="#86EFAC" font-size="9.5" font-family="JetBrains Mono" font-weight="700">Tri.</text>
+          <text x="66" y="117" text-anchor="middle" fill="#F4F4F6" font-size="10" font-family="JetBrains Mono" font-weight="700">3 m²</text>
+          <text x="53" y="74" text-anchor="end" fill="#86EFAC" font-size="9.5" font-family="JetBrains Mono">h=3m</text>
+        ` : `
+          <text x="144" y="84" text-anchor="middle" fill="#F4F4F6" font-size="11.5" font-family="Inter" font-weight="600">Pièce de forme bizarre</text>
+          <text x="144" y="100" text-anchor="middle" fill="#949BA8" font-size="10" font-family="Inter">Clique « Afficher le découpage »</text>
+        `}
+      </svg>
+    `;
+  }
 
   function update() {
     const perim = 2 * (L + l);
@@ -603,35 +735,106 @@ export function mountRoomHack(container) {
     const vol = area * h;
     const diag = Math.hypot(L, l);
     const liters = Math.round(vol * 1000);
+    // Tiles of 0.5m x 0.5m = 0.25 m² each -> 4 tiles per m²
+    const tilesExact = Math.ceil(area / 0.25);
+    const tilesMargin = Math.ceil(tilesExact * 1.1);
+    const cols = Math.round(L / 0.5);
+    const rows = Math.round(l / 0.5);
 
-    lOut.textContent = `${L.toFixed(1)} m`;
-    wOut.textContent = `${l.toFixed(1)} m`;
+    lOut.textContent = `${L.toFixed(1)} m (${cols} carreaux)`;
+    wOut.textContent = `${l.toFixed(1)} m (${rows} carreaux)`;
     hOut.textContent = `${h.toFixed(1)} m`;
 
+    // Draw top-down floor plan SVG with glowing LED strip perimeter + 50x50cm tile grid
+    const maxW = 224, maxH = 112;
+    const scale = Math.min(maxW / L, maxH / l);
+    const pxW = L * scale;
+    const pxH = l * scale;
+    const x0 = (320 - pxW) / 2;
+    const y0 = 26 + (maxH - pxH) / 2;
+    const tilePx = 0.5 * scale;
+
+    let gridLines = '';
+    for (let i = 1; i < cols; i++) {
+      const gx = (x0 + i * tilePx).toFixed(1);
+      gridLines += `<line x1="${gx}" y1="${y0.toFixed(1)}" x2="${gx}" y2="${(y0 + pxH).toFixed(1)}" stroke="#3B82F6" stroke-width="0.9" opacity="0.45"/>`;
+    }
+    for (let j = 1; j < rows; j++) {
+      const gy = (y0 + j * tilePx).toFixed(1);
+      gridLines += `<line x1="${x0.toFixed(1)}" y1="${gy}" x2="${(x0 + pxW).toFixed(1)}" y2="${gy}" stroke="#3B82F6" stroke-width="0.9" opacity="0.45"/>`;
+    }
+
+    // LED dots around perimeter
+    let ledDots = '';
+    const dotStep = 14;
+    for (let dx = 0; dx <= pxW; dx += dotStep) {
+      ledDots += `<circle cx="${(x0 + dx).toFixed(1)}" cy="${y0.toFixed(1)}" r="1.8" fill="#FDE047"/>`;
+      ledDots += `<circle cx="${(x0 + dx).toFixed(1)}" cy="${(y0 + pxH).toFixed(1)}" r="1.8" fill="#FDE047"/>`;
+    }
+    for (let dy = dotStep; dy < pxH; dy += dotStep) {
+      ledDots += `<circle cx="${x0.toFixed(1)}" cy="${(y0 + dy).toFixed(1)}" r="1.8" fill="#FDE047"/>`;
+      ledDots += `<circle cx="${(x0 + pxW).toFixed(1)}" cy="${(y0 + dy).toFixed(1)}" r="1.8" fill="#FDE047"/>`;
+    }
+
+    svgHost.innerHTML = `
+      <svg class="lab-svg" viewBox="0 0 320 166" aria-label="Plan vu du dessus de la chambre avec ruban LED et carreaux 50x50cm">
+        <!-- Legend -->
+        <circle cx="22" cy="13" r="3" fill="#FDE047"/>
+        <text x="30" y="16" fill="#FDE047" font-size="9.5" font-family="Inter" font-weight="600">Ruban LED = Périmètre (${perim.toFixed(1)} m)</text>
+        <rect x="192" y="8" width="9" height="9" fill="#3B82F6" fill-opacity="0.35" stroke="#60A5FA" stroke-width="1"/>
+        <text x="206" y="16" fill="#93C5FD" font-size="9.5" font-family="Inter" font-weight="600">1 carreau = 50×50 cm</text>
+
+        <!-- Room floor fill -->
+        <rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${pxW.toFixed(1)}" height="${pxH.toFixed(1)}" fill="#1E3A8A" fill-opacity="0.22"/>
+        <!-- Highlight 1 single 50x50cm tile in top-left corner -->
+        <rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${tilePx.toFixed(1)}" height="${tilePx.toFixed(1)}" fill="#3B82F6" fill-opacity="0.55"/>
+        <!-- Tile grid -->
+        ${gridLines}
+        <!-- Glowing LED strip perimeter -->
+        <rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${pxW.toFixed(1)}" height="${pxH.toFixed(1)}" fill="none" stroke="#FACC15" stroke-width="3.2" rx="2"/>
+        ${ledDots}
+
+        <!-- Dimensions -->
+        <text x="${(x0 + pxW / 2).toFixed(1)}" y="${(y0 + pxH + 17).toFixed(1)}" text-anchor="middle" fill="#F4F4F6" font-size="11" font-family="JetBrains Mono" font-weight="700">L = ${L.toFixed(1)} m</text>
+        <text x="${(x0 - 8).toFixed(1)}" y="${(y0 + pxH / 2 + 4).toFixed(1)}" text-anchor="end" fill="#F4F4F6" font-size="11" font-family="JetBrains Mono" font-weight="700">${l.toFixed(1)} m</text>
+      </svg>
+    `;
+
     metricsEl.innerHTML = `
-      <div class="rm-tile">
-        <span class="rm-lbl">Plinthes (Périmètre)</span>
-        <span class="mono rm-val">${perim.toFixed(1)} m</span>
+      <div class="rm-tile" style="border-color:rgba(250,204,21,0.35)">
+        <span class="rm-lbl">Ruban LED (Périmètre)</span>
+        <span class="mono rm-val" style="color:#FDE047">${perim.toFixed(1)} m</span>
+        <span class="rm-sub">2 × (${L.toFixed(1)} + ${l.toFixed(1)})</span>
       </div>
-      <div class="rm-tile">
-        <span class="rm-lbl">Sol (Aire)</span>
+      <div class="rm-tile" style="border-color:rgba(59,130,246,0.4)">
+        <span class="rm-lbl">Sol à carreler (Aire)</span>
         <span class="mono rm-val txt-accent">${area.toFixed(1)} m²</span>
+        <span class="rm-sub">${L.toFixed(1)} × ${l.toFixed(1)}</span>
+      </div>
+      <div class="rm-tile" style="border-color:rgba(34,197,94,0.35)">
+        <span class="rm-lbl">Carreaux 50×50 cm</span>
+        <span class="mono rm-val txt-green">${tilesExact} carreaux</span>
+        <span class="rm-sub">${tilesMargin} avec +10 % coupe</span>
       </div>
       <div class="rm-tile">
-        <span class="rm-lbl">Air (Volume)</span>
+        <span class="rm-lbl">Air (Volume) &amp; Diag.</span>
         <span class="mono rm-val txt-cyan">${vol.toFixed(1)} m³</span>
-        <span class="rm-sub">${liters.toLocaleString('fr-FR')} litres</span>
+        <span class="rm-sub">${liters.toLocaleString('fr-FR')} L · diag ${diag.toFixed(2)} m</span>
       </div>
-      <div class="rm-tile">
-        <span class="rm-lbl">Diagonale max</span>
-        <span class="mono rm-val txt-green">${diag.toFixed(2)} m</span>
-        <span class="rm-sub">Pythagore √(L²+l²)</span>
-      </div>
+    `;
+
+    explainEl.innerHTML = `
+      <div><strong>1 · Ruban LED (Périmètre = le tour en m) :</strong> tu additionnes les 4 murs → <span class="mono">${L.toFixed(1)} + ${l.toFixed(1)} + ${L.toFixed(1)} + ${l.toFixed(1)} = <strong style="color:#FDE047">${perim.toFixed(1)} m</strong></span> de ruban lumineux à acheter !</div>
+      <div><strong>2 · Carrelage (Aire = la surface en m²) :</strong> <span class="mono">${L.toFixed(1)} × ${l.toFixed(1)} = <strong class="txt-accent">${area.toFixed(1)} m²</strong></span>.</div>
+      <div><strong>3 · Combien de carreaux de 50 cm (0,5 m) ?</strong> Un carreau de <span class="mono">0,5 m × 0,5 m</span> couvre <strong class="mono">0,25 m²</strong> (un quart de m²) → donc il faut toujours <strong>4 carreaux pour 1 m²</strong> ! Ici : <span class="mono">${area.toFixed(1)} × 4 = <strong class="txt-green">${tilesExact} carreaux</strong></span> (ou <span class="mono">${cols} × ${rows} = ${tilesExact}</span>), et <strong>${tilesMargin} carreaux</strong> avec 10 % de sécurité.</div>
     `;
   }
 
   container.querySelector('#rm-L').addEventListener('input', (e) => { L = Number(e.target.value); update(); });
   container.querySelector('#rm-l').addEventListener('input', (e) => { l = Number(e.target.value); update(); });
   container.querySelector('#rm-h').addEventListener('input', (e) => { h = Number(e.target.value); update(); });
+  splitBtn.addEventListener('click', () => { showSplit = !showSplit; drawWeirdRoom(); });
+
   update();
+  drawWeirdRoom();
 }
