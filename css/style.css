@@ -94,7 +94,7 @@ button {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  padding: 10px 16px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
 }
 
 .topbar-inner {
@@ -2110,67 +2110,93 @@ button {
 }
 
 /* ==========================================================================
-   TOOLS PANEL (Calculator + Keyboard Notes + Drawing Pad)
-   Responsive: Bottom/Floating Drawer on phones, True Side Panel on iPad/Desktop
+   FLOATING MOVABLE & RESIZABLE TOOLS WINDOW
+   (Calculator + Keyboard Notes + Apple Pencil / Finger Drawing Pad)
    ========================================================================== */
-.tools-panel {
-  position: fixed;
-  right: 12px;
-  left: 12px;
-  bottom: 72px;
-  z-index: 40;
-  max-width: 576px;
-  margin: 0 auto;
-  background: rgba(18, 20, 26, 0.98);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--border-strong);
-  border-radius: 18px;
-  padding: 12px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+body.tools-open .main-content {
+  padding-bottom: 340px;
 }
 
-/* On iPad landscape / Desktop (>= 920px): widen shell when tools open and dock side-by-side! */
-@media (min-width: 920px) {
-  body.tools-open .app-shell {
-    max-width: 960px;
-  }
-  body.tools-open .workspace-row {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 18px;
-  }
-  body.tools-open .main-content {
-    flex: 1;
-    min-width: 0;
-  }
-  body.tools-open .tools-panel {
-    position: sticky;
-    top: 68px;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    width: 332px;
-    margin: 16px 16px 16px 0;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  }
+.tools-panel {
+  position: fixed;
+  z-index: 45;
+  background: rgba(18, 20, 26, 0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  padding: 0 12px 12px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(59, 130, 246, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tools-panel.is-dragging,
+.tools-panel.is-resizing {
+  border-color: rgba(59, 130, 246, 0.65);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 0 0 2px rgba(59, 130, 246, 0.35);
+}
+
+.tools-top-resize {
+  height: 16px;
+  margin: 0 -12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.tools-top-pill {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.15s, width 0.15s;
+}
+
+.tools-top-resize:hover .tools-top-pill,
+.tools-panel.is-resizing .tools-top-pill {
+  background: var(--accent-light);
+  width: 60px;
 }
 
 .tools-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 7px;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+  padding: 2px 0;
+}
+
+.tools-panel.is-dragging .tools-head {
+  cursor: grabbing;
+}
+
+.tools-grip {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  padding: 4px 2px;
+  letter-spacing: -1px;
+  flex-shrink: 0;
 }
 
 .tools-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  grid-template-columns: 1.25fr 0.85fr 0.9fr;
+  gap: 3px;
   flex: 1;
+  min-width: 0;
   background: #0D0F14;
   padding: 3px;
   border-radius: 10px;
@@ -2178,11 +2204,14 @@ button {
 }
 
 .t-tab {
-  padding: 6px 4px;
+  padding: 6px 2px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .t-tab.active {
@@ -2190,10 +2219,55 @@ button {
   color: #FFFFFF;
 }
 
+.tools-win-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.win-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.win-icon-btn:hover,
+.win-icon-btn:active {
+  border-color: var(--accent-light);
+  color: var(--text);
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.win-close-btn:hover,
+.win-close-btn:active {
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.18);
+}
+
 .tools-pane {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.tools-pane-calc {
+  overflow-y: auto;
+}
+
+.tools-pane-fill {
+  overflow: hidden;
 }
 
 /* Calculator */
@@ -2206,6 +2280,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .calc-hist {
@@ -2240,10 +2315,12 @@ button {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
+  flex: 1;
+  min-height: 0;
 }
 
 .c-btn {
-  min-height: 40px;
+  min-height: 38px;
   border-radius: 10px;
   background: var(--bg-card-2);
   border: 1px solid var(--border);
@@ -2269,20 +2346,24 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .scratch-textarea {
   width: 100%;
-  height: 220px;
-  resize: vertical;
+  flex: 1;
+  min-height: 140px;
+  resize: none;
   background: #0B0D12;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   padding: 11px 12px;
   color: var(--text);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.65;
   outline: none;
+  user-select: text;
+  -webkit-user-select: text;
   background-image: linear-gradient(transparent 95%, rgba(255, 255, 255, 0.04) 95%);
   background-size: 100% 24px;
 }
@@ -2294,13 +2375,13 @@ button {
 /* Drawing Whiteboard */
 .draw-colors {
   display: flex;
-  gap: 7px;
+  gap: 8px;
   align-items: center;
 }
 
 .d-col {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 2px solid transparent;
 }
@@ -2322,7 +2403,8 @@ button {
 
 .canvas-wrap {
   width: 100%;
-  height: 220px;
+  flex: 1;
+  min-height: 150px;
   background: #0C0E13;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
@@ -2336,4 +2418,46 @@ button {
   display: block;
   touch-action: none;
   cursor: crosshair;
+}
+
+.draw-footer-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 0 24px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Corner Resize Handles */
+.tools-resize-handle {
+  position: absolute;
+  bottom: 0;
+  width: 34px;
+  height: 34px;
+  touch-action: none;
+  z-index: 5;
+}
+
+.tools-resize-se {
+  right: 0;
+  cursor: nwse-resize;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 6px;
+  color: rgba(255, 255, 255, 0.36);
+  transition: color 0.15s;
+}
+
+.tools-resize-se:hover,
+.tools-panel.is-resizing .tools-resize-se {
+  color: var(--accent-light);
+}
+
+.tools-resize-sw {
+  left: 0;
+  cursor: nesw-resize;
 }

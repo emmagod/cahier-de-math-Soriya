@@ -1006,7 +1006,7 @@ export function renderExerciseView(container, session, state, actions) {
     }
     const notesBtn = container.querySelector('#btn-ex-notes');
     if (notesBtn && actions.openTools) {
-      notesBtn.addEventListener('click', () => actions.openTools('notes'));
+      notesBtn.addEventListener('click', () => actions.openTools('draw'));
     }
     const nextBtn = container.querySelector('#btn-next-ex');
     if (nextBtn) {
